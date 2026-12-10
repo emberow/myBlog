@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Input, Modal, Button, message, Drawer, Tag, Tooltip, Empty, Grid } from "antd";
 import {
   FolderOutlined,
@@ -20,10 +20,41 @@ import {
 } from "@ant-design/icons";
 import MDEditor, { commands } from '@uiw/react-md-editor';
 import * as myArticle from "../api/myArticle.js";
-import GameOfLife from './LifeGame.js';
 import "./MyArticleStyle.css";
 
 const { useBreakpoint } = Grid;
+
+// ---- 草稿自動儲存（localStorage）----
+const draftKey = (id) => `draft_article_${id}`;
+
+const readDraft = (id) => {
+  try {
+    const raw = localStorage.getItem(draftKey(id));
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeDraft = (id, content) => {
+  try {
+    localStorage.setItem(draftKey(id), JSON.stringify({ content, savedAt: Date.now() }));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const clearDraft = (id) => {
+  try {
+    localStorage.removeItem(draftKey(id));
+  } catch {
+    // ignore
+  }
+};
+
+const formatTime = (ts) => new Date(ts).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+const formatDateTime = (ts) => new Date(ts).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 // 名稱輸入 Modal（新增資料夾 / 新增文章共用）
 const NameModal = ({ open, title, placeholder, onOk, onCancel }) => {
@@ -164,6 +195,7 @@ export default function MyArticles() {
   const [saving, setSaving] = useState(false);
   const [addFolderOpen, setAddFolderOpen] = useState(false);
   const [addArticleFolderId, setAddArticleFolderId] = useState(null);
+  const [draftSavedAt, setDraftSavedAt] = useState(null);
 
   const isDirty = isEditMode && value !== (article?.content ?? '');
 
@@ -191,6 +223,33 @@ export default function MyArticles() {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
+
+  // 編輯中每 1 秒（停止輸入後）自動存草稿到瀏覽器
+  useEffect(() => {
+    if (!isEditMode || !article?.id) return undefined;
+    const timer = setTimeout(() => {
+      if (value !== (article.content ?? '')) {
+        if (writeDraft(article.id, value)) setDraftSavedAt(Date.now());
+      } else {
+        clearDraft(article.id);
+        setDraftSavedAt(null);
+      }
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [value, isEditMode, article]);
+
+  // Ctrl / Cmd + S 儲存
+  const saveRef = useRef(null);
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveRef.current?.();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const confirmDiscard = (onOk) => {
     if (!isDirty) {
@@ -277,13 +336,36 @@ export default function MyArticles() {
   };
 
   const startEdit = () => {
-    setIsEditMode(true);
-    setIsPreview(false);
-    setValue(article?.content || '');
+    const original = article?.content || '';
+    const draft = readDraft(article.id);
+    const enter = (content) => {
+      setIsEditMode(true);
+      setIsPreview(false);
+      setValue(content);
+      setDraftSavedAt(null);
+    };
+
+    if (draft && draft.content !== original) {
+      Modal.confirm({
+        title: '發現未儲存的草稿',
+        content: `你在 ${formatDateTime(draft.savedAt)} 有一份尚未儲存的草稿，要還原嗎？`,
+        okText: '還原草稿',
+        cancelText: '捨棄草稿',
+        onOk: () => enter(draft.content),
+        onCancel: () => {
+          clearDraft(article.id);
+          enter(original);
+        },
+      });
+    } else {
+      enter(original);
+    }
   };
 
   const cancelEdit = () => {
     confirmDiscard(async () => {
+      clearDraft(article.id);
+      setDraftSavedAt(null);
       setIsEditMode(false);
       setIsPreview(false);
       const tempArticle = await myArticle.getArticle(article.id);
@@ -298,6 +380,8 @@ export default function MyArticles() {
     setSaving(true);
     try {
       await myArticle.patchArticle({ id: article.id, content: value });
+      clearDraft(article.id);
+      setDraftSavedAt(null);
       setArticle({ ...article, content: value });
       setIsEditMode(false);
       setIsPreview(false);
@@ -306,6 +390,8 @@ export default function MyArticles() {
       setSaving(false);
     }
   };
+
+  saveRef.current = isEditMode && article && !saving ? save : null;
 
   const togglePublish = async () => {
     const next = !article.isPublish;
@@ -362,7 +448,6 @@ export default function MyArticles() {
 
         {!article ? (
           <div className="editor-empty">
-            <GameOfLife />
             <div className="editor-empty-hint">
               <FileAddOutlined />
               <h3>選擇或建立一篇文章</h3>
@@ -379,6 +464,9 @@ export default function MyArticles() {
                     ? <Tag color="success" bordered={false}>已發布</Tag>
                     : <Tag bordered={false}>草稿</Tag>}
                   {isDirty && <Tag color="warning" bordered={false}>未儲存</Tag>}
+                  {isEditMode && draftSavedAt && (
+                    <span className="draft-hint">草稿已自動保存 {formatTime(draftSavedAt)}</span>
+                  )}
                 </div>
                 <div className="article-meta">
                   {article?.articleFolder?.userName && (
@@ -400,9 +488,11 @@ export default function MyArticles() {
                       {isPreview ? '編輯' : '預覽'}
                     </Button>
                     <Button icon={<CloseOutlined />} onClick={cancelEdit}>取消</Button>
-                    <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={save}>
-                      儲存
-                    </Button>
+                    <Tooltip title={`${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + S`}>
+                      <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={save}>
+                        儲存
+                      </Button>
+                    </Tooltip>
                   </>
                 ) : (
                   <>
@@ -420,7 +510,7 @@ export default function MyArticles() {
               </div>
             </div>
 
-            <div className="editor-body" data-color-mode="light">
+            <div className="editor-body">
               {isEditMode ? (
                 <MDEditor
                   value={value}

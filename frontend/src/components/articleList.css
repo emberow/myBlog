@@ -38,7 +38,7 @@
 .article-card:hover,
 .article-card:focus-visible {
   transform: translateY(-2px);
-  border-color: #c7d2fe;
+  border-color: var(--color-accent-border);
   box-shadow: var(--shadow-lg);
 }
 
@@ -139,6 +139,120 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+}
+
+.article-page.with-toc {
+  max-width: 1120px;
+}
+
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
+.with-toc .article-layout {
+  grid-template-columns: minmax(0, 800px) 240px;
+  justify-content: center;
+}
+
+.article-body h1[id],
+.article-body h2[id],
+.article-body h3[id] {
+  scroll-margin-top: 88px;
+}
+
+/* 閱讀進度條 */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  height: 3px;
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+  border-radius: 0 2px 2px 0;
+  transition: width 0.1s linear;
+}
+
+/* 目錄 */
+.toc-desktop {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding-left: 16px;
+  border-left: 1px solid var(--color-border);
+}
+
+.toc-title {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-text-tertiary);
+}
+
+.toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc-list li {
+  margin: 2px 0;
+}
+
+.toc-list a {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s;
+}
+
+.toc-list a:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+
+.toc-list a.active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-weight: 500;
+}
+
+.toc-mobile {
+  display: none;
+  margin-bottom: 20px;
+  background: var(--color-surface);
+}
+
+.toc-mobile .toc-list a {
+  white-space: normal;
+}
+
+@media (max-width: 1100px) {
+  .with-toc .article-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .article-page.with-toc {
+    max-width: 800px;
+  }
+
+  .toc-desktop {
+    display: none;
+  }
+
+  .toc-mobile {
+    display: block;
+  }
 }
 
 @media (max-width: 576px) {

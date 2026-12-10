@@ -54,7 +54,7 @@
 
 .folder-row:hover,
 .article-row:hover {
-  background: #f4f4f5;
+  background: var(--color-hover);
 }
 
 .folder-row {
@@ -144,14 +144,19 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  pointer-events: none;
   color: var(--color-text-tertiary);
 }
 
 .editor-empty-hint .anticon {
-  font-size: 36px;
-  margin-bottom: 12px;
-  color: #c7d2fe;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  font-size: 32px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .editor-empty-hint h3 {
@@ -194,17 +199,25 @@
 
 .editor-title-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 4px;
 }
 
 .editor-title {
+  max-width: 100%;
   margin: 0;
   font-size: 20px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-hint {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
   white-space: nowrap;
 }
 
@@ -276,9 +289,4 @@
   .editor-readonly {
     padding: 20px 16px;
   }
-}
-
-.editor-empty > div:first-child {
-  position: absolute;
-  inset: 0;
 }

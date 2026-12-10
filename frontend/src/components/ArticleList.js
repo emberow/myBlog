@@ -1,20 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { Pagination, Skeleton, Empty, Tag } from "antd";
-import { UserOutlined, CalendarOutlined, ArrowRightOutlined } from "@ant-design/icons";
+import { UserOutlined, CalendarOutlined, ArrowRightOutlined, ClockCircleOutlined } from "@ant-design/icons";
 import { useHistory, useLocation } from "react-router-dom";
 import { getArticleList } from "../api/articles.js";
+import { stripMarkdown, readingMinutes, highlight } from "../utils/text.js";
 import './articleList.css';
 
 const PAGE_SIZE = 6;
 
-// 將 markdown 轉成純文字摘要
-const toExcerpt = (markdown = '') => markdown
-  .replace(/```[\s\S]*?```/g, ' ')
-  .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-  .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-  .replace(/[#>*_`~|-]+/g, ' ')
-  .replace(/\s+/g, ' ')
-  .trim();
+// 搜尋時讓摘要從關鍵字附近開始，避免關鍵字被截掉
+const makeExcerpt = (markdown, keyword) => {
+  const text = stripMarkdown(markdown);
+  if (!keyword) return text;
+  const idx = text.toLowerCase().indexOf(keyword.toLowerCase());
+  return idx > 40 ? `…${text.slice(idx - 30)}` : text;
+};
 
 // 後端回傳 { 0: {...}, 1: {...}, maximumPages }，轉成陣列
 const toArray = (result) => Object.keys(result || {})
@@ -101,8 +101,10 @@ export default function ArticleList() {
               onClick={() => history.push(`/article/${article.id}`)}
               onKeyDown={(e) => { if (e.key === 'Enter') history.push(`/article/${article.id}`); }}
             >
-              <h2 className="article-card-title">{article.name}</h2>
-              <p className="article-card-excerpt">{toExcerpt(article.content) || '（沒有內容）'}</p>
+              <h2 className="article-card-title">{highlight(article.name, search, React)}</h2>
+              <p className="article-card-excerpt">
+                {highlight(makeExcerpt(article.content, search), search, React) || '（沒有內容）'}
+              </p>
               <div className="article-card-footer">
                 <div className="article-meta">
                   {article?.articleFolder?.userName && (
@@ -111,6 +113,7 @@ export default function ArticleList() {
                   {article?.updateTime && (
                     <span><CalendarOutlined /> {article.updateTime.substr(0, 10)}</span>
                   )}
+                  <span><ClockCircleOutlined /> {readingMinutes(article.content)} 分鐘</span>
                 </div>
                 <ArrowRightOutlined className="article-card-arrow" />
               </div>

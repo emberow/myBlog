@@ -15,8 +15,37 @@
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
   --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.08);
+  --color-hover: #f4f4f5;
+  --color-input-bg: #f3f4f6;
+  --color-accent-border: #c7d2fe;
+  --color-border-strong: #d4d4d8;
+  --color-header-bg: rgba(255, 255, 255, 0.85);
+  --color-mark-bg: #fef08a;
+  --color-mark-text: inherit;
   --header-height: 64px;
   --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: #818cf8;
+  --color-primary-soft: rgba(99, 102, 241, 0.18);
+  --color-bg: #0f1115;
+  --color-surface: #171a21;
+  --color-border: #262a33;
+  --color-text: #e6e7eb;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #71717a;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --color-hover: #1f232b;
+  --color-input-bg: #1f232b;
+  --color-accent-border: #3f3d8f;
+  --color-border-strong: #3a3f4b;
+  --color-header-bg: rgba(15, 17, 21, 0.85);
+  --color-mark-bg: rgba(250, 204, 21, 0.3);
+  --color-mark-text: #fde68a;
 }
 
 *,
@@ -38,6 +67,7 @@ body {
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 #root {
@@ -84,4 +114,46 @@ a {
 /* 兼容舊 class 名稱 */
 .Chakra-Petch {
   font-family: var(--font-sans);
+}
+
+/* 程式碼複製按鈕：更明顯、觸控裝置常駐 */
+.wmde-markdown pre .copied {
+  top: 8px !important;
+  right: 8px !important;
+  padding: 7px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface) !important;
+  color: var(--color-text-secondary) !important;
+  opacity: 0.9;
+}
+
+.wmde-markdown pre .copied svg {
+  width: 14px;
+  height: 14px;
+}
+
+.wmde-markdown pre .copied:hover {
+  color: var(--color-primary) !important;
+  border-color: var(--color-accent-border);
+}
+
+.wmde-markdown pre .copied.active {
+  background: #16a34a !important;
+  border-color: #16a34a;
+  color: #fff !important;
+}
+
+@media (hover: none) {
+  .wmde-markdown pre .copied {
+    visibility: visible !important;
+  }
+}
+
+/* 搜尋關鍵字高亮 */
+mark.search-hit {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--color-mark-bg);
+  color: var(--color-mark-text);
 }

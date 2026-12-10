@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Input, Layout, Dropdown, Avatar, Button } from "antd";
+import { Input, Layout, Dropdown, Avatar, Button, FloatButton, Tooltip } from "antd";
 import {
   UserOutlined,
   LoginOutlined,
@@ -9,11 +9,14 @@ import {
   SearchOutlined,
   CloseOutlined,
   DownOutlined,
+  SunOutlined,
+  MoonOutlined,
 } from "@ant-design/icons";
 import { Route, Switch, Redirect, useHistory, useLocation } from "react-router-dom";
 import MyArticles from './MyArticles.js';
 import Article from './Article.js';
 import ArticleList from "./ArticleList.js";
+import { useTheme } from '../theme.js';
 import './Blog.css';
 
 const { Header, Content } = Layout;
@@ -22,6 +25,7 @@ export default function Blog() {
   const history = useHistory();
   const location = useLocation();
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const { mode, toggle } = useTheme();
   const userName = localStorage.getItem('userName');
   const isLogin = !!localStorage.getItem('accessToken');
   const currentSearch = new URLSearchParams(location.search).get('search') || '';
@@ -89,6 +93,15 @@ export default function Blog() {
               onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
               aria-label="搜尋"
             />
+            <Tooltip title={mode === 'dark' ? '切換淺色模式' : '切換深色模式'}>
+              <Button
+                type="text"
+                shape="circle"
+                icon={mode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
+                onClick={toggle}
+                aria-label="切換主題"
+              />
+            </Tooltip>
             <Dropdown menu={{ items: menuItems }} placement="bottomRight" trigger={['click']}>
               <button className="blog-user" type="button">
                 <Avatar
@@ -117,6 +130,7 @@ export default function Blog() {
           </Route>
         </Switch>
       </Content>
+      <FloatButton.BackTop visibilityHeight={600} tooltip="回到頂端" />
     </Layout>
   );
 }

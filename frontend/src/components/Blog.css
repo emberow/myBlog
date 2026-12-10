@@ -3,7 +3,7 @@
 }
 
 .ant-layout-header.blog-header {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--color-header-bg);
 }
 
 .blog-header {
@@ -67,12 +67,12 @@
 
 .blog-search .ant-input-affix-wrapper,
 .blog-search .ant-input-group-addon .ant-btn {
-  background: #f3f4f6;
+  background: var(--color-input-bg);
   border-color: transparent;
 }
 
 .blog-search .ant-input-affix-wrapper:focus-within {
-  background: #fff;
+  background: var(--color-surface);
   border-color: var(--color-primary);
 }
 
@@ -106,7 +106,7 @@
 }
 
 .blog-user:hover {
-  border-color: #d4d4d8;
+  border-color: var(--color-border-strong);
   box-shadow: var(--shadow-sm);
 }
 
