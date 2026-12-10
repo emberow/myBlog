@@ -1,18 +1,87 @@
-@import url(https://fonts.googleapis.com/earlyaccess/notosanstc.css);
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+:root {
+  --color-primary: #4f46e5;
+  --color-primary-soft: #eef2ff;
+  --color-bg: #f7f7f9;
+  --color-surface: #ffffff;
+  --color-border: #ececf0;
+  --color-text: #1f2328;
+  --color-text-secondary: #6b7280;
+  --color-text-tertiary: #9ca3af;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.08);
+  --header-height: 64px;
+  --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
 
 body {
-  min-height: 100%;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  margin: 0;
 }
 
 #root {
   min-height: 100vh;
-  min-width: 100vw;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 共用容器 */
+.page-container {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+@media (max-width: 576px) {
+  .page-container {
+    padding: 20px 16px 48px;
+  }
+}
+
+/* Markdown 預覽統一樣式 */
+.wmde-markdown {
+  font-family: var(--font-sans) !important;
+  font-size: 16px !important;
+  line-height: 1.8 !important;
+  color: var(--color-text) !important;
+  background: transparent !important;
+}
+
+.wmde-markdown pre {
+  border-radius: var(--radius-sm);
+}
+
+.wmde-markdown img {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+/* 兼容舊 class 名稱 */
 .Chakra-Petch {
-  font-family: 'Noto Sans TC', sans-serif;
-  font-weight: 400;
+  font-family: var(--font-sans);
 }

@@ -1,415 +1,464 @@
-import React, { useEffect, useState, useRef } from "react";
-import { Input, Layout, Menu, Modal, Button, message, Col, Row, ConfigProvider } from "antd";
-import "@fontsource/caveat";
+import React, { useCallback, useEffect, useState } from "react";
+import { Input, Modal, Button, message, Drawer, Tag, Tooltip, Empty, Grid } from "antd";
+import {
+  FolderOutlined,
+  FolderOpenOutlined,
+  FileTextOutlined,
+  PlusOutlined,
+  DeleteOutlined,
+  RightOutlined,
+  MenuOutlined,
+  EditOutlined,
+  EyeOutlined,
+  SaveOutlined,
+  CloseOutlined,
+  SendOutlined,
+  StopOutlined,
+  CalendarOutlined,
+  UserOutlined,
+  FileAddOutlined,
+} from "@ant-design/icons";
+import MDEditor, { commands } from '@uiw/react-md-editor';
 import * as myArticle from "../api/myArticle.js";
-import "./MyArticleStyle.css";
-import { Content, Header } from "antd/es/layout/layout.js";
-import MDEditor, { EditorContext, commands }  from '@uiw/react-md-editor';
 import GameOfLife from './LifeGame.js';
+import "./MyArticleStyle.css";
 
-const { Sider } = Layout;
+const { useBreakpoint } = Grid;
 
-const getItem = (label, key, icon, children) => {
-  return {
-    key,
-    icon,
-    children,
-    label,
-  };
-}
+// 名稱輸入 Modal（新增資料夾 / 新增文章共用）
+const NameModal = ({ open, title, placeholder, onOk, onCancel }) => {
+  const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
 
-const AddFolder = (prop) => {
+  useEffect(() => {
+    if (open) setName('');
+  }, [open]);
+
   const handleOk = async () => {
-    const folderName = document.getElementById("folderName").value;
-    if (folderName) {
-      prop.setIsModalOpen(false);
-      await myArticle.addFolder(folderName);
-      document.location.reload();
-    } else {
-      message.error('folder name is empty', 3);
+    if (!name.trim()) {
+      message.error('名稱不可為空', 2);
+      return;
+    }
+    setSaving(true);
+    try {
+      await onOk(name.trim());
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleCancel = () => {
-    prop.setIsModalOpen(false);
-  };
   return (
-    <>
-      <Modal open={prop.isModalOpen} onCancel={handleCancel} footer={[
-          <Button key="cancel" onClick={handleCancel}>
-            Cancel
-          </Button>,
-          <Button key="save" type="primary" onClick={handleOk}>
-            Save
-          </Button>,
-        ]}>
-        <p>Folder Name</p>
-          <Input id="folderName" />
-      </Modal>
-    </>
-  );
-}
-
-const DelFolder = (props) => {
-  const handleYes = async () => {
-    myArticle.delFolder(props.delModalProps.id);
-    document.location.reload();
-  };
-
-  const handleNo = () => {
-    props.setDelFolderModalProps({ isModalOpen: false });
-  };
-  return (
-    <>
-      <Modal open={props.delModalProps.isModalOpen} onCancel={handleNo} footer={[
-          <Button key="No" onClick={handleNo}>
-            No
-          </Button>,
-          <Button key="Yes" type="primary" onClick={handleYes}>
-            Yes
-          </Button>,
-        ]}>
-        <p>Do you want to delete the folder?</p>
-      </Modal>
-    </>
-  );
-}
-
-const DelArticle = (props) => {
-  const handleYes = async () => {
-    myArticle.delArticle(props.delArticleProps.id);
-    document.location.reload();
-  };
-
-  const handleNo = () => {
-    props.setDelArticleProps({ isModalOpen: false });
-  };
-  return (
-    <>
-      <Modal open={props.delArticleProps.isModalOpen} onCancel={handleNo} footer={[
-          <Button key="No" onClick={handleNo}>
-            No
-          </Button>,
-          <Button key="Yes" type="primary" onClick={handleYes}>
-            Yes
-          </Button>,
-        ]}>
-        <p>Do you want to delete the article?</p>
-      </Modal>
-    </>
-  );
-}
-
-const AddArticle = (props) => {
-  const handleSave = async () => {
-    const articleName = document.getElementById("articleName").value;
-    if (articleName) {
-      await myArticle.addArticle(props.addArticleModalProps.id, articleName);
-      props.setAddArticleModalProps({ isModalOpen: false })
-      document.location.reload();
-    } else {
-      message.error('article name is empty', 3);
-    }
-  };
-
-  const handleCancel = () => {
-    props.setAddArticleModalProps({ isModalOpen: false })
-  };
-  return (
-    <>
-      <Modal open={props.addArticleModalProps.isModalOpen} onCancel={handleCancel} footer={[
-          <Button key="cancel" onClick={handleCancel}>
-            Cancel
-          </Button>,
-          <Button key="save" type="primary" onClick={handleSave}>
-            Save
-          </Button>,
-        ]}>
-        <p>Article Name</p>
-          <Input id="articleName" />
-      </Modal>
-    </>
-  );
-}
-
-const getSideBarItems = (setSideBarItems, setIsAddfolderModalOpen, setDelModalProps, setAddArticleModalProps, setArticle, setValue, setDelArticleProps, setIsEditMode, setTempContent) => {
-
-  myArticle.getFolder().then(
-    (folderList) => {
-      setSideBarItems(
-        () => {
-          let sideBarItems = [];
-          sideBarItems.push(getItem(<a onClick={()=>{setIsAddfolderModalOpen(true);}} style={{ fontWeight: "bold", fontSize: "1vw"}}></a>, "folder_0", <img src="./add.png" alt="" style={{width: "1vw", left: "40%", position: "relative"}}/>))
-          folderList?.map((folder)=>{
-
-            // 文章
-            const articleItems = []
-            folder?.articles?.map((article) => {
-              articleItems.push(getItem(
-                  <div onClick={async() => {
-                    const tempArticle = await myArticle.getArticle(article.id)
-                    setIsEditMode(false);
-                    setArticle(tempArticle);
-                    setValue(tempArticle?.content);
-                    setTempContent(tempArticle?.content);
-                  }}>
-                    <Row>
-                      <Col span={20}>
-                        <div className='Chakra-Petch'>
-                          {article.name}
-                        </div>
-                      </Col>
-                      <Col span={4}>
-                        <img className="articleIcon" style={{width: "0.8vw"}} src="./delete.png" alt="" onClick={()=> {
-                          setDelArticleProps({ id: article.id, isModalOpen: true });
-                        }}/>
-                      </Col>
-                    </Row>
-                  </div>,
-                  'aritcle_' + article.id
-              ));
-            });
-
-            // 資料夾
-            sideBarItems.push(getItem(
-              <div>
-                <Row>
-                  <Col span={16}>
-                    <div className='Chakra-Petch'>
-                      {folder.name} 
-                    </div>
-                  </Col>
-                  <Col span={4}>
-                    <img className="icon" style={{width: "0.8vw"}} onClick={()=> {
-                      setAddArticleModalProps({ id: folder.id, isModalOpen: true });
-                      }} src="./add2.png" alt="" />
-                  </Col>
-                  <Col span={4}>
-                    <img className="icon" style={{width: "0.8vw"}} onClick={()=> {
-                      setDelModalProps({ id: folder.id, isModalOpen: true });
-                      }} src="./delete.png" alt="" />
-                  </Col>
-                </Row>
-              </div>,
-              folder.id,
-              <div style={{width: "1vw"}} />, 
-              articleItems
-            ));
-          })
-          return sideBarItems;
-        }
-      )
-    }
-  );
-}
-
-const PreviewButton = (props) => {
-  let dispatch;
-  let preview;
-  let editorInstance;
-
-  const click = () => {
-    editorInstance = props.editorRef.current;
-    if (editorInstance) {
-      dispatch = editorInstance.dispatch;
-      preview = editorInstance.preview;
-    }
-    dispatch({
-      preview: props.isPreview ? "edit" : "preview"
-    });
-    props.setIsPreview(!props.isPreview);
-  };
-  return (
-    <Button style={{ paddingLeft: "0.5vw", paddingRight: "0.5vw", display: props.isEditMode ? "inline" : "None", width:"6vw"}} onClick={click}>{props.isPreview ? "edit" : "preview"}</Button>
+    <Modal
+      open={open}
+      title={title}
+      onCancel={onCancel}
+      onOk={handleOk}
+      okText="建立"
+      cancelText="取消"
+      confirmLoading={saving}
+      destroyOnClose
+    >
+      <Input
+        autoFocus
+        value={name}
+        placeholder={placeholder}
+        onChange={(e) => setName(e.target.value)}
+        onPressEnter={handleOk}
+        style={{ marginTop: 8 }}
+      />
+    </Modal>
   );
 };
 
-const saveButton = async (setIsEditMode, id, content) => {
-  const article = {
-    "id": id,
-    "content": content,
-  }
-  myArticle.patchArticle(article);
-  setIsEditMode(false);
-  await message.success('save article successed', 1);
-}
+// 資料夾 / 文章樹
+const FolderTree = ({ folders, activeId, openKeys, toggleFolder, onSelectArticle, onAddFolder, onAddArticle, onDelFolder, onDelArticle }) => (
+  <div className="folder-tree">
+    <div className="folder-tree-header">
+      <span>我的資料夾</span>
+      <Tooltip title="新增資料夾">
+        <Button type="text" size="small" icon={<PlusOutlined />} onClick={onAddFolder} />
+      </Tooltip>
+    </div>
 
+    {folders.length === 0 && (
+      <div className="folder-tree-empty">
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="還沒有資料夾" />
+        <Button type="primary" icon={<PlusOutlined />} onClick={onAddFolder}>新增資料夾</Button>
+      </div>
+    )}
+
+    {folders.map((folder) => {
+      const isOpen = openKeys.includes(folder.id);
+      return (
+        <div key={folder.id} className="folder-item">
+          <div className="folder-row" onClick={() => toggleFolder(folder.id)}>
+            <RightOutlined className={`folder-caret ${isOpen ? 'open' : ''}`} />
+            {isOpen ? <FolderOpenOutlined /> : <FolderOutlined />}
+            <span className="tree-label">{folder.name}</span>
+            <span className="tree-actions">
+              <Tooltip title="新增文章">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<PlusOutlined />}
+                  onClick={(e) => { e.stopPropagation(); onAddArticle(folder.id); }}
+                />
+              </Tooltip>
+              <Tooltip title="刪除資料夾">
+                <Button
+                  type="text"
+                  size="small"
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={(e) => { e.stopPropagation(); onDelFolder(folder.id); }}
+                />
+              </Tooltip>
+            </span>
+          </div>
+
+          {isOpen && (
+            <div className="article-items">
+              {(folder.articles || []).length === 0 && (
+                <div className="article-items-empty">沒有文章</div>
+              )}
+              {(folder.articles || []).map((article) => (
+                <div
+                  key={article.id}
+                  className={`article-row ${activeId === article.id ? 'active' : ''}`}
+                  onClick={() => onSelectArticle(article.id)}
+                >
+                  <FileTextOutlined />
+                  <span className="tree-label">{article.name}</span>
+                  <span className="tree-actions">
+                    <Tooltip title="刪除文章">
+                      <Button
+                        type="text"
+                        size="small"
+                        danger
+                        icon={<DeleteOutlined />}
+                        onClick={(e) => { e.stopPropagation(); onDelArticle(article.id); }}
+                      />
+                    </Tooltip>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    })}
+  </div>
+);
 
 export default function MyArticles() {
-  const [sideBarItems, setSideBarItems] = useState([]);
-  const [collapsed, setCollapsed] = useState(false);
-  const [isAddfolderModalOpen, setIsAddfolderModalOpen] = useState(false);
-  const [delFolderModalProps, setDelFolderModalProps] = useState({ id: 0, isModalOpen: false });
-  const [addArticleModalProps, setAddArticleModalProps] = useState({ id: 0, isModalOpen: false });
-  const [value, setValue] = React.useState("**Hello world!!!**");
-  const editorRef = useRef();
+  const screens = useBreakpoint();
+  const isMobile = !screens.md;
+
+  const [folders, setFolders] = useState([]);
+  const [openKeys, setOpenKeys] = useState([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [article, setArticle] = useState(null);
+  const [value, setValue] = useState('');
   const [isEditMode, setIsEditMode] = useState(false);
-  const [delArticleProps, setDelArticleProps] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
-  const [tempContent, setTempContent] = useState("");
-  
-  const [article, setArticle] = useState({
-    "id": null,
-    "name": null,
-    "content": "",
-    "updateTime": null,
-    "isPublish": null,
-    "articleFolder": {
-      "id": null,
-      "name": null,
-      "userName": null,
-      "updateTime": null,
-    },
-  });
-  
-  useEffect(() => {
-    getSideBarItems(setSideBarItems, setIsAddfolderModalOpen, setDelFolderModalProps, setAddArticleModalProps, setArticle, setValue, setDelArticleProps, setIsEditMode, setTempContent);
-  },[]);
+  const [saving, setSaving] = useState(false);
+  const [addFolderOpen, setAddFolderOpen] = useState(false);
+  const [addArticleFolderId, setAddArticleFolderId] = useState(null);
+
+  const isDirty = isEditMode && value !== (article?.content ?? '');
+
+  const loadFolders = useCallback(async () => {
+    const folderList = await myArticle.getFolder();
+    setFolders(folderList || []);
+    return folderList || [];
+  }, []);
 
   useEffect(() => {
+    loadFolders().then((list) => {
+      if (list.length) setOpenKeys([list[0].id]);
+    });
+  }, [loadFolders]);
+
+  // 離開頁面前提醒未儲存
+  useEffect(() => {
     const handleBeforeUnload = (event) => {
-      console.log(isEditMode);
-      if (isEditMode && tempContent != article?.content) {
-        const message = 'Changes you made may not be saved.';
-        event.returnValue = message;
-        return message;
+      if (isDirty) {
+        const msg = 'Changes you made may not be saved.';
+        event.returnValue = msg;
+        return msg;
       }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  },[tempContent, isEditMode]);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
+
+  const confirmDiscard = (onOk) => {
+    if (!isDirty) {
+      onOk();
+      return;
+    }
+    Modal.confirm({
+      title: '尚未儲存的變更',
+      content: '目前的修改還沒儲存，確定要放棄嗎？',
+      okText: '放棄修改',
+      okButtonProps: { danger: true },
+      cancelText: '繼續編輯',
+      onOk,
+    });
+  };
+
+  const openArticle = async (id) => {
+    const tempArticle = await myArticle.getArticle(id);
+    if (!tempArticle) return;
+    setIsEditMode(false);
+    setIsPreview(false);
+    setArticle(tempArticle);
+    setValue(tempArticle?.content || '');
+    setDrawerOpen(false);
+  };
+
+  const selectArticle = (id) => confirmDiscard(() => openArticle(id));
+
+  const toggleFolder = (id) => {
+    setOpenKeys((keys) => (keys.includes(id) ? keys.filter((k) => k !== id) : [...keys, id]));
+  };
+
+  const handleAddFolder = async (name) => {
+    await myArticle.addFolder(name);
+    setAddFolderOpen(false);
+    message.success('已建立資料夾', 1);
+    const list = await loadFolders();
+    const created = list[list.length - 1];
+    if (created) setOpenKeys((keys) => [...keys, created.id]);
+  };
+
+  const handleAddArticle = async (name) => {
+    const folderId = addArticleFolderId;
+    await myArticle.addArticle(folderId, name);
+    setAddArticleFolderId(null);
+    message.success('已建立文章', 1);
+    setOpenKeys((keys) => (keys.includes(folderId) ? keys : [...keys, folderId]));
+    await loadFolders();
+  };
+
+  const handleDelFolder = (id) => {
+    Modal.confirm({
+      title: '刪除資料夾',
+      content: '確定要刪除這個資料夾嗎？',
+      okText: '刪除',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      onOk: async () => {
+        await myArticle.delFolder(id);
+        if (article?.articleFolder?.id === id) setArticle(null);
+        message.success('已刪除資料夾', 1);
+        await loadFolders();
+      },
+    });
+  };
+
+  const handleDelArticle = (id) => {
+    Modal.confirm({
+      title: '刪除文章',
+      content: '確定要刪除這篇文章嗎？',
+      okText: '刪除',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      onOk: async () => {
+        await myArticle.delArticle(id);
+        if (article?.id === id) {
+          setArticle(null);
+          setIsEditMode(false);
+        }
+        message.success('已刪除文章', 1);
+        await loadFolders();
+      },
+    });
+  };
+
+  const startEdit = () => {
+    setIsEditMode(true);
+    setIsPreview(false);
+    setValue(article?.content || '');
+  };
+
+  const cancelEdit = () => {
+    confirmDiscard(async () => {
+      setIsEditMode(false);
+      setIsPreview(false);
+      const tempArticle = await myArticle.getArticle(article.id);
+      if (tempArticle) {
+        setArticle(tempArticle);
+        setValue(tempArticle?.content || '');
+      }
+    });
+  };
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await myArticle.patchArticle({ id: article.id, content: value });
+      setArticle({ ...article, content: value });
+      setIsEditMode(false);
+      setIsPreview(false);
+      message.success('已儲存', 1);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const togglePublish = async () => {
+    const next = !article.isPublish;
+    try {
+      await myArticle.patchArticle({ id: article.id, isPublish: next });
+      setArticle({ ...article, isPublish: next });
+      message.success(next ? '已發布' : '已取消發布', 1);
+    } catch (error) {
+      message.error(next ? '發布失敗' : '取消發布失敗', 1);
+    }
+  };
+
+  const tree = (
+    <FolderTree
+      folders={folders}
+      activeId={article?.id}
+      openKeys={openKeys}
+      toggleFolder={toggleFolder}
+      onSelectArticle={selectArticle}
+      onAddFolder={() => setAddFolderOpen(true)}
+      onAddArticle={(folderId) => setAddArticleFolderId(folderId)}
+      onDelFolder={handleDelFolder}
+      onDelArticle={handleDelArticle}
+    />
+  );
+
+  // 手機版不顯示並排預覽
+  const editorPreview = isPreview ? 'preview' : (isMobile ? 'edit' : 'live');
 
   return (
-    <Layout style={{ minHeight: "100%", minWidth: "100%", paddingTop: "0.5vh"}}>
-      <Sider
-        style={{borderRadius: "10px 10px 10px 10px"}}
-        theme="light"
-        collapsible
-        collapsed={collapsed}
-        onCollapse={(value) => setCollapsed(value)}
+    <div className="my-articles">
+      {!isMobile && <aside className="my-articles-sider">{tree}</aside>}
+
+      <Drawer
+        placement="left"
+        open={isMobile && drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        width={300}
+        title="我的文章"
+        styles={{ body: { padding: 8 } }}
       >
-      <ConfigProvider
-        theme={{
-          components: {
-            Menu: {
-              subMenuItemBg: "rgba(0, 0, 0, 0.03)"
-            },
-          },
-        }}
-      >
-        <Menu
-          style={{borderRadius: "10px 10px 10px 10px"}}
-          defaultOpenKeys={["32"]}
-          mode="inline"
-          items={sideBarItems}
-        />
-      </ConfigProvider>
-        <AddFolder isModalOpen={isAddfolderModalOpen} setIsModalOpen={setIsAddfolderModalOpen} />
-        <DelFolder delModalProps={delFolderModalProps} setDelFolderModalProps={setDelFolderModalProps} />
-        <DelArticle delArticleProps={delArticleProps} setDelArticleProps={setDelArticleProps} />
-        <AddArticle addArticleModalProps={addArticleModalProps} setAddArticleModalProps={setAddArticleModalProps} />
-      </Sider>
-      <Content style={{ paddingLeft: "0.5vh" }}>
-        <div style={{display: (article.id != null) ? "None" : "grid", background: "white", height: "100%", width: "100%", borderRadius: "10px 0 0 0", placeItems: "center" }}>
-          {/* <img src="./box.png" alt="" style={{ width: "20vw", opacity: 0.05 }} /> */}
-          <GameOfLife/>
-        </div>
-        <Layout style={{ display: (article.id != null) ? "inline" : "None", height: "100%", gridTemplateRows: "10% 90%"}}>
-          <Header style={{ background: "white", borderRadius: "10px 0 0 0" }}>
-            <Row>
-              <Col span={5} style={{ display: "flex", alignItems: "center" }}>
-                <img style={{ width:"1.5vw" }} src="../addArticles.png" />
-                <div className='Chakra-Petch'>
-                  &nbsp; {article.name}
-                </div>
-              </Col>
-              <Col span={5} style={{ display: "flex", alignItems: "center" }}>
-                <img style={{ width:"1.5vw" }} src="../user-interface.png" />
-                <div className='Chakra-Petch'>
-                  &nbsp;{article.articleFolder.userName}
-                </div>
-              </Col>
-              <Col span={5} style={{ display: "flex", alignItems: "center" }}>
-                <img style={{ width:"1.5vw" }} src="../clock.png" /> 
-                <div className='Chakra-Petch'>
-                  &nbsp;{article?.updateTime?.substr(0, 10)}
-                </div>
-              </Col>
-              <Col span={3} />
-              <Col span={2}>
-                <PreviewButton style={{ paddingLeft: "0.5vw", paddingRight: "0.5vw", display: isEditMode ? "inline" : "None", width:"6vw" }} editorRef={editorRef} isEditMode={isEditMode} isPreview={isPreview} setIsPreview={setIsPreview} />
-              </Col>
-              <Col span={2}>
-                <Button style={{ paddingLeft: "0.5vw", paddingRight: "0.5vw" , display: isEditMode ? "None" : "inline", width:"6vw"}} onClick={async ()=>{
-                  try {
-                    await myArticle.patchArticle({id: article.id, isPublish: (article.isPublish) ? false : true});
-                    setArticle({...article, isPublish: (article.isPublish) ? false : true});
-                    (article.isPublish) ? await message.success('unpublish successed', 1) : await message.success('publish successed', 1);
-                  } catch (error) {
-                    (article.isPublish) ? await message.error('unpublish failed', 1) : await message.error('publish failed', 1);
-                  }
-                  }}>{(article.isPublish) ? "unpublish": "publish"}</Button>
-                <Button style={{ paddingLeft: "0.5vw", paddingRight: "0.5vw", display: isEditMode ? "inline" : "None", width:"6vw"}} onClick={()=>{saveButton(setIsEditMode, article.id, value)}}>save</Button>
-              </Col>
-              <Col span={2}>
-                <Button style={{ paddingLeft: "0.5vw", paddingRight: "0.5vw", display: isEditMode ? "None" : "inline" , width:"6vw" }} onClick={()=>{
-                  setIsEditMode(true);
-                  setIsPreview(false); 
-                  const editorInstance = editorRef.current;
-                  if (editorInstance) {
-                    const dispatch = editorInstance.dispatch;
-                    dispatch({
-                      preview: "edit"
-                    });
-                  }
-                  setTempContent(article?.content);
-                  }}>
-                    <div className='Chakra-Petch'>
-                      edit
-                    </div>
-                  </Button>
-                <Button style={{ paddingLeft: "0.5vw", paddingRight: "0.5vw", display: isEditMode ? "inline" : "None", width:"6vw"}} onClick={async()=>{
-                  setIsEditMode(false)
-                  const tempArticle = await myArticle.getArticle(article.id)
-                  setArticle(tempArticle);
-                  setValue(tempArticle?.content);
-                  setTempContent(tempArticle?.content);
-                }}>
-                  <div className='Chakra-Petch'>
-                    cancel
-                  </div>
-                </Button>
-              </Col>
-            </Row>
-          </Header>
-          <Content style={{ height: "90%" }} >
-            <div className="container" style={{ display: isEditMode ? "None" : "inline" }}  data-color-mode="light">
-              <MDEditor
-                style={{ minHeight: "100%", borderRadius: "0 0 0 10px" }}
-                value={value}
-                preview="preview"
-                hideToolbar={true}
-              />
+        {tree}
+      </Drawer>
+
+      <main className="my-articles-main">
+        {isMobile && (
+          <div className="mobile-toolbar">
+            <Button icon={<MenuOutlined />} onClick={() => setDrawerOpen(true)}>
+              資料夾
+            </Button>
+            {article && <span className="mobile-toolbar-title">{article.name}</span>}
+          </div>
+        )}
+
+        {!article ? (
+          <div className="editor-empty">
+            <GameOfLife />
+            <div className="editor-empty-hint">
+              <FileAddOutlined />
+              <h3>選擇或建立一篇文章</h3>
+              <p>{isMobile ? '點擊上方「資料夾」開始' : '從左側資料夾選擇文章開始編輯'}</p>
             </div>
-            <div className="container" style={{ display: isEditMode ? "inline" : "None" }}  data-color-mode="light">
-              <MDEditor
-                style={{ minHeight: "100%", borderRadius: "0 0 0 10px"}}
-                ref={editorRef}
-                value={value}
-                preview="edit"
-                onChange={(val) => {
-                  setValue(val);
-                  setTempContent(val);
-                }}
-                commands={[...commands.getCommands()]}
-                extraCommands={[]}
-              />
+          </div>
+        ) : (
+          <div className="editor-panel">
+            <div className="editor-header">
+              <div className="editor-info">
+                <div className="editor-title-row">
+                  <h2 className="editor-title">{article.name}</h2>
+                  {article.isPublish
+                    ? <Tag color="success" bordered={false}>已發布</Tag>
+                    : <Tag bordered={false}>草稿</Tag>}
+                  {isDirty && <Tag color="warning" bordered={false}>未儲存</Tag>}
+                </div>
+                <div className="article-meta">
+                  {article?.articleFolder?.userName && (
+                    <span><UserOutlined /> {article.articleFolder.userName}</span>
+                  )}
+                  {article?.updateTime && (
+                    <span><CalendarOutlined /> {article.updateTime.substr(0, 10)}</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="editor-actions">
+                {isEditMode ? (
+                  <>
+                    <Button
+                      icon={isPreview ? <EditOutlined /> : <EyeOutlined />}
+                      onClick={() => setIsPreview(!isPreview)}
+                    >
+                      {isPreview ? '編輯' : '預覽'}
+                    </Button>
+                    <Button icon={<CloseOutlined />} onClick={cancelEdit}>取消</Button>
+                    <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={save}>
+                      儲存
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      icon={article.isPublish ? <StopOutlined /> : <SendOutlined />}
+                      onClick={togglePublish}
+                    >
+                      {article.isPublish ? '取消發布' : '發布'}
+                    </Button>
+                    <Button type="primary" icon={<EditOutlined />} onClick={startEdit}>
+                      編輯
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
-          </Content>
-        </Layout>
-      </Content>
-    </Layout>
+
+            <div className="editor-body" data-color-mode="light">
+              {isEditMode ? (
+                <MDEditor
+                  value={value}
+                  onChange={(val) => setValue(val ?? '')}
+                  preview={editorPreview}
+                  height="100%"
+                  visibleDragbar={false}
+                  commands={[...commands.getCommands()]}
+                  extraCommands={[]}
+                />
+              ) : (
+                <div className="editor-readonly">
+                  {article.content
+                    ? <MDEditor.Markdown source={article.content} />
+                    : <Empty description="這篇文章還沒有內容">
+                        <Button type="primary" icon={<EditOutlined />} onClick={startEdit}>開始撰寫</Button>
+                      </Empty>}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+
+      <NameModal
+        open={addFolderOpen}
+        title="新增資料夾"
+        placeholder="資料夾名稱"
+        onOk={handleAddFolder}
+        onCancel={() => setAddFolderOpen(false)}
+      />
+      <NameModal
+        open={addArticleFolderId !== null}
+        title="新增文章"
+        placeholder="文章標題"
+        onOk={handleAddArticle}
+        onCancel={() => setAddArticleFolderId(null)}
+      />
+    </div>
   );
 }

@@ -1,137 +1,121 @@
-import React from "react";
-import { Input, Layout, Col, Row, Dropdown, Button, Typography } from "antd";
-import "@fontsource/caveat";
+import React, { useState } from "react";
+import { Input, Layout, Dropdown, Avatar, Button } from "antd";
+import {
+  UserOutlined,
+  LoginOutlined,
+  LogoutOutlined,
+  ReadOutlined,
+  EditOutlined,
+  SearchOutlined,
+  CloseOutlined,
+  DownOutlined,
+} from "@ant-design/icons";
+import { Route, Switch, Redirect, useHistory, useLocation } from "react-router-dom";
 import MyArticles from './MyArticles.js';
 import Article from './Article.js';
-import { Route } from "react-router-dom";
 import ArticleList from "./ArticleList.js";
-import { Redirect } from "react-router-dom";
+import './Blog.css';
 
 const { Header, Content } = Layout;
-const { Text } = Typography;
-
-const onSearch = (value) => {
-  if (!value) {
-    window.location.href = `/articleList`;
-  } else {
-    window.location.href = `/articleList/?search=${value}`;
-  }
-  return;
-}
-
-const linkToMyArticle = () => {
-  window.location.href = "/myarticles";
-}
-
-const linkToArticleList = () => {
-  window.location.href = "/articleList";
-}
-
-const logOut = () => {
-  localStorage.removeItem("accessToken");
-  localStorage.removeItem("userName");
-  document.location.reload();
-}
-
-const returnDrowDownItems = () => {
-  const items = [];
-  if (localStorage.getItem('accessToken')) {
-    items.unshift(
-      {
-        key: '0',
-        label: (
-          <a onClick={logOut} style={{ display: "flex", alignItems: "center" }}>
-            <img src="../logout.png" alt="" style={{width: "1vw"}}/>
-              <div className='Chakra-Petch'>
-                &nbsp;logout
-              </div>
-          </a>
-        )
-      },
-    );
-  } else {
-    items.unshift(
-      {
-        key: '0',
-        label: (
-          <a href="/login" style={{ display: "flex", alignItems: "center" }}>
-            <img src="../login.png" alt="" style={{width: "1vw"}}/>
-            <div className='Chakra-Petch'>
-              &nbsp;login
-            </div>
-          </a>
-        )
-      },
-    );
-  }
-
-  if (window.location.pathname !== '/myarticles' && localStorage.getItem('accessToken')) {
-    items.unshift({
-      key: '1',
-      label: (
-        <a onClick={linkToMyArticle} style={{ display: "flex", alignItems: "center" }}>
-          <img src="../addArticles.png" alt="" style={{width: "1vw"}}/>
-          <div className='Chakra-Petch'>
-            &nbsp;My Aritcles
-          </div>
-        </a>
-      ),
-    });
-  } 
-
-  if (window.location.pathname !=('/articleList')) {
-    items.unshift({
-      key: '2',
-      label: (
-        <a onClick={linkToArticleList} style={{ display: "flex", alignItems: "center" }}>
-          <img src="../addArticles.png" alt="" style={{width: "1vw"}}/>
-          <div className='Chakra-Petch'>
-            &nbsp;Article List
-          </div>
-        </a>
-      ),
-    });
-  }
-
-  return {items};
-}
 
 export default function Blog() {
+  const history = useHistory();
+  const location = useLocation();
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const userName = localStorage.getItem('userName');
-  console.log(window.location.href)
+  const isLogin = !!localStorage.getItem('accessToken');
+  const currentSearch = new URLSearchParams(location.search).get('search') || '';
+
+  const onSearch = (value) => {
+    const keyword = value?.trim();
+    history.push(keyword ? `/articleList?search=${encodeURIComponent(keyword)}` : '/articleList');
+    setMobileSearchOpen(false);
+  };
+
+  const logOut = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("userName");
+    window.location.href = "/articleList";
+  };
+
+  const menuItems = [
+    {
+      key: 'articleList',
+      icon: <ReadOutlined />,
+      label: '文章列表',
+      onClick: () => history.push('/articleList'),
+    },
+    ...(isLogin ? [{
+      key: 'myarticles',
+      icon: <EditOutlined />,
+      label: '我的文章',
+      onClick: () => history.push('/myarticles'),
+    }] : []),
+    { type: 'divider' },
+    isLogin
+      ? { key: 'logout', icon: <LogoutOutlined />, label: '登出', danger: true, onClick: logOut }
+      : { key: 'login', icon: <LoginOutlined />, label: '登入', onClick: () => history.push('/login') },
+  ];
+
+  const searchInput = (
+    <Input.Search
+      key={currentSearch}
+      defaultValue={currentSearch}
+      placeholder="搜尋文章..."
+      onSearch={onSearch}
+      allowClear
+      size="large"
+      className="blog-search"
+    />
+  );
 
   return (
-    <Layout style={{ minHeight: (window.location.pathname == '/login') ? "0vh" : "100vh", minWidth: "100vw" }}>
-      <Header style={{ backgroundColor: "white", display: (window.location.pathname == '/login') ? 'none' : 'block' }}>
-        <Row style={{  height: "8vh" }}>
-          <Col span={4} style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
-            <div className='Chakra-Petch' style={{ fontSize: "5vh", cursor: "pointer"}} onClick={linkToArticleList}>Blog</div>
-          </Col>
-          <Col span={16} style={{ display: "flex" , justifyContent: "center", alignItems: "center"}}>
-            <Input.Search placeholder="input search text" onSearch={onSearch} style={{ width: "50vw" }} allowClear />
-          </Col>
-          <Col span={3} style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
-            <img style={{ width:"1.5vw" }} src="../user-interface.png" />
-            <div className='Chakra-Petch'>&nbsp;{userName ? userName : "guest"}</div>
-          </Col>
-          <Col span={1} style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
-            <Dropdown menu={returnDrowDownItems()} placement="bottomLeft" onClick={(event)=>{console.log(event)}} arrow>
-              <Button>
-                <div className='Chakra-Petch'>
-                  menu 
-                </div>
-              </Button>
+    <Layout className="blog-layout">
+      <Header className="blog-header">
+        <div className="blog-header-inner">
+          <div className="blog-logo" onClick={() => history.push('/articleList')}>
+            <span className="blog-logo-mark">B</span>
+            <span className="blog-logo-text">Blog</span>
+          </div>
+
+          <div className="blog-search-desktop">{searchInput}</div>
+
+          <div className="blog-header-actions">
+            <Button
+              type="text"
+              shape="circle"
+              className="blog-search-toggle"
+              icon={mobileSearchOpen ? <CloseOutlined /> : <SearchOutlined />}
+              onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
+              aria-label="搜尋"
+            />
+            <Dropdown menu={{ items: menuItems }} placement="bottomRight" trigger={['click']}>
+              <button className="blog-user" type="button">
+                <Avatar
+                  size={32}
+                  icon={!userName && <UserOutlined />}
+                  style={{ backgroundColor: userName ? 'var(--color-primary)' : '#d1d5db' }}
+                >
+                  {userName?.[0]?.toUpperCase()}
+                </Avatar>
+                <span className="blog-user-name">{userName || 'Guest'}</span>
+                <DownOutlined className="blog-user-arrow" />
+              </button>
             </Dropdown>
-          </Col>
-        </Row>
+          </div>
+        </div>
+        {mobileSearchOpen && <div className="blog-search-mobile">{searchInput}</div>}
       </Header>
-      <Content style={{ display: "grid" }}>
-        <Route path="/articleList/" component={ArticleList} />
-        <Route path="/myarticles" component={MyArticles} />
-        <Route path="/article/:id" component={Article} />
-        <Route exact path="/">
-          <Redirect to="/articleList" />
-        </Route>
+
+      <Content className="blog-content">
+        <Switch>
+          <Route path="/articleList" component={ArticleList} />
+          <Route path="/myarticles" component={MyArticles} />
+          <Route path="/article/:id" component={Article} />
+          <Route exact path="/">
+            <Redirect to="/articleList" />
+          </Route>
+        </Switch>
       </Content>
     </Layout>
   );

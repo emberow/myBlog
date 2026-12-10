@@ -112,8 +112,8 @@ const GameOfLife = () => {
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
-    // 繪製細胞：灰色
-    ctx.fillStyle = '#F3F3F3';
+    // 繪製細胞：淡紫色
+    ctx.fillStyle = '#EEF2FF';
     grid.forEach((row, i) => {
       row.forEach((col, k) => {
         if (col) {

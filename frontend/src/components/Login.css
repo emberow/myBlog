@@ -1,53 +1,89 @@
-.LoginForm{
-    width: 25vw;
-    height: auto;
-    /* 上右下左 */
-    margin: 50vh auto 0 auto;
-    transform: translateY(-25vh);
-    padding: 2vw 2vw 0vw 2vw;
-    border-style: solid;
-    border-width: 5%;
-    border-radius: 1vw
+.login-page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 72px 16px 32px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.16), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.10), transparent 45%),
+    var(--color-bg);
 }
 
-.webName {
-    margin:0% auto 0% auto;
-    text-align:center
+.login-back {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  transition: color 0.2s;
 }
 
-.LoginFormTitle {
-    font-size: 4vw;
-    width: 20vw;
-    /* 上右下左 */
-    /* margin:3% 41% 0% 37%; */
-    padding: 2vw;
-    text-align: center;
+.login-back:hover {
+  color: var(--color-primary);
 }
 
-.account input{
-    margin: 0 0.5vw 0 0;
-    width: 24vw;
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 36px 36px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
 }
 
-.password input{
-    margin: 0 0.5vw 0 0;
-    width: 24vw;
+.login-brand {
+  text-align: center;
+  margin-bottom: 12px;
 }
 
-.account label{
-    font-size: 0.5vw;
+.login-logo {
+  display: inline-grid !important;
+  width: 48px !important;
+  height: 48px !important;
+  font-size: 24px !important;
+  border-radius: 14px !important;
+  margin-bottom: 16px;
 }
 
-.password label{
-    font-size: 0.5vw;
+/* 登入頁沒有載入 Blog.css，這裡補上 logo 樣式 */
+.login-page .blog-logo-mark {
+  place-items: center;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff;
+  font-weight: 700;
 }
 
-.createAccountBtn{
-    width: 24vw;
-    margin: 5% 0% 0%;
+.login-brand h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-.loginBtn{
-    width: 24vw;
-    margin: 2vh 0% 0%;
+.login-brand p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.login-card .ant-tabs-nav {
+  margin-bottom: 24px;
+}
+
+@media (max-width: 480px) {
+  .login-back {
+    top: 16px;
+    left: 16px;
+  }
+
+  .login-card {
+    padding: 28px 20px 24px;
+    border-radius: 16px;
+  }
 }
