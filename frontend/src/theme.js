@@ -17,16 +17,22 @@ const systemPrefersDark = () =>
 
 const palette = {
   light: {
-    colorBgLayout: '#f7f7f9',
-    colorText: '#1f2328',
-    headerBg: 'rgba(255, 255, 255, 0.85)',
-    itemSelectedBg: '#eef2ff',
+    colorPrimary: '#3f6fd8',
+    colorBgLayout: 'transparent',
+    colorBgContainer: '#fffaf0',
+    colorBgElevated: '#fffaf0',
+    colorText: '#2b2135',
+    colorBorder: '#2b2135',
+    themeColor: '#f3ead3',
   },
   dark: {
-    colorBgLayout: '#0f1115',
-    colorText: '#e6e7eb',
-    headerBg: 'rgba(15, 17, 21, 0.85)',
-    itemSelectedBg: 'rgba(99, 102, 241, 0.18)',
+    colorPrimary: '#6b95ff',
+    colorBgLayout: 'transparent',
+    colorBgContainer: '#232741',
+    colorBgElevated: '#232741',
+    colorText: '#f1ecdf',
+    colorBorder: '#07080f',
+    themeColor: '#151726',
   },
 };
 
@@ -50,7 +56,7 @@ export function ThemeProvider({ children }) {
     // @uiw/react-md-editor 依據這個屬性切換配色
     root.setAttribute('data-color-mode', mode);
     document.querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', mode === 'dark' ? '#0f1115' : '#ffffff');
+      ?.setAttribute('content', palette[mode].themeColor);
   }, [mode]);
 
   const toggle = () => {
@@ -67,21 +73,29 @@ export function ThemeProvider({ children }) {
   const config = {
     algorithm: mode === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
     token: {
-      colorPrimary: '#4f46e5',
-      borderRadius: 10,
-      fontFamily: "'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      colorPrimary: p.colorPrimary,
+      colorError: '#d94f4f',
+      colorSuccess: '#3fa66b',
+      colorWarning: '#f2b134',
+      borderRadius: 0,
+      borderRadiusLG: 0,
+      borderRadiusSM: 0,
+      borderRadiusXS: 0,
+      fontFamily: "'Cubic 11', 'Noto Sans TC', monospace",
+      fontSize: 15,
+      controlHeight: 38,
       colorBgLayout: p.colorBgLayout,
+      colorBgContainer: p.colorBgContainer,
+      colorBgElevated: p.colorBgElevated,
       colorText: p.colorText,
+      colorBorder: p.colorBorder,
+      motionDurationMid: '0.1s',
+      motionDurationSlow: '0.15s',
     },
     components: {
       Layout: {
-        headerBg: p.headerBg,
-        bodyBg: p.colorBgLayout,
-      },
-      Menu: {
-        itemBorderRadius: 8,
-        subMenuItemBg: 'transparent',
-        itemSelectedBg: p.itemSelectedBg,
+        headerBg: p.colorBgContainer,
+        bodyBg: 'transparent',
       },
     },
   };

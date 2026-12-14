@@ -17,7 +17,7 @@ import {
   CalendarOutlined,
   UserOutlined,
   FileAddOutlined,
-} from "@ant-design/icons";
+} from "./PixelIcons.js";
 import MDEditor, { commands } from '@uiw/react-md-editor';
 import * as myArticle from "../api/myArticle.js";
 import "./MyArticleStyle.css";
@@ -105,7 +105,7 @@ const NameModal = ({ open, title, placeholder, onOk, onCancel }) => {
 const FolderTree = ({ folders, activeId, openKeys, toggleFolder, onSelectArticle, onAddFolder, onAddArticle, onDelFolder, onDelArticle }) => (
   <div className="folder-tree">
     <div className="folder-tree-header">
-      <span>我的資料夾</span>
+      <span>INVENTORY · 資料夾</span>
       <Tooltip title="新增資料夾">
         <Button type="text" size="small" icon={<PlusOutlined />} onClick={onAddFolder} />
       </Tooltip>
@@ -113,7 +113,7 @@ const FolderTree = ({ folders, activeId, openKeys, toggleFolder, onSelectArticle
 
     {folders.length === 0 && (
       <div className="folder-tree-empty">
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="還沒有資料夾" />
+        <p className="folder-tree-empty-text">背包空空的…</p>
         <Button type="primary" icon={<PlusOutlined />} onClick={onAddFolder}>新增資料夾</Button>
       </div>
     )}
@@ -423,7 +423,7 @@ export default function MyArticles() {
 
   return (
     <div className="my-articles">
-      {!isMobile && <aside className="my-articles-sider">{tree}</aside>}
+      {!isMobile && <aside className="my-articles-sider px-panel">{tree}</aside>}
 
       <Drawer
         placement="left"
@@ -447,23 +447,24 @@ export default function MyArticles() {
         )}
 
         {!article ? (
-          <div className="editor-empty">
+          <div className="editor-empty px-panel">
             <div className="editor-empty-hint">
               <FileAddOutlined />
               <h3>選擇或建立一篇文章</h3>
+              <span className="editor-empty-press px-blink">▶ SELECT A QUEST</span>
               <p>{isMobile ? '點擊上方「資料夾」開始' : '從左側資料夾選擇文章開始編輯'}</p>
             </div>
           </div>
         ) : (
-          <div className="editor-panel">
+          <div className="editor-panel px-panel">
             <div className="editor-header">
               <div className="editor-info">
                 <div className="editor-title-row">
                   <h2 className="editor-title">{article.name}</h2>
                   {article.isPublish
-                    ? <Tag color="success" bordered={false}>已發布</Tag>
-                    : <Tag bordered={false}>草稿</Tag>}
-                  {isDirty && <Tag color="warning" bordered={false}>未儲存</Tag>}
+                    ? <Tag className="status-tag published">PUBLISHED</Tag>
+                    : <Tag className="status-tag draft">DRAFT</Tag>}
+                  {isDirty && <Tag className="status-tag unsaved">未儲存</Tag>}
                   {isEditMode && draftSavedAt && (
                     <span className="draft-hint">草稿已自動保存 {formatTime(draftSavedAt)}</span>
                   )}

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import { Input, Layout, Dropdown, Avatar, Button, FloatButton, Tooltip } from "antd";
+import { Input, Layout, Dropdown, Button, FloatButton, Tooltip } from "antd";
 import {
-  UserOutlined,
   LoginOutlined,
   LogoutOutlined,
   ReadOutlined,
@@ -11,7 +10,7 @@ import {
   DownOutlined,
   SunOutlined,
   MoonOutlined,
-} from "@ant-design/icons";
+} from "./PixelIcons.js";
 import { Route, Switch, Redirect, useHistory, useLocation } from "react-router-dom";
 import MyArticles from './MyArticles.js';
 import Article from './Article.js';
@@ -46,7 +45,7 @@ export default function Blog() {
     {
       key: 'articleList',
       icon: <ReadOutlined />,
-      label: '文章列表',
+      label: '任務日誌',
       onClick: () => history.push('/articleList'),
     },
     ...(isLogin ? [{
@@ -65,10 +64,11 @@ export default function Blog() {
     <Input.Search
       key={currentSearch}
       defaultValue={currentSearch}
-      placeholder="搜尋文章..."
+      placeholder="搜尋任務..."
       onSearch={onSearch}
       allowClear
       size="large"
+      enterButton={<SearchOutlined />}
       className="blog-search"
     />
   );
@@ -79,7 +79,7 @@ export default function Blog() {
         <div className="blog-header-inner">
           <div className="blog-logo" onClick={() => history.push('/articleList')}>
             <span className="blog-logo-mark">B</span>
-            <span className="blog-logo-text">Blog</span>
+            <span className="blog-logo-text">BLOG</span>
           </div>
 
           <div className="blog-search-desktop">{searchInput}</div>
@@ -87,16 +87,15 @@ export default function Blog() {
           <div className="blog-header-actions">
             <Button
               type="text"
-              shape="circle"
-              className="blog-search-toggle"
+              className="blog-icon-btn blog-search-toggle"
               icon={mobileSearchOpen ? <CloseOutlined /> : <SearchOutlined />}
               onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
               aria-label="搜尋"
             />
-            <Tooltip title={mode === 'dark' ? '切換淺色模式' : '切換深色模式'}>
+            <Tooltip title={mode === 'dark' ? '切換到白天' : '切換到夜晚'}>
               <Button
                 type="text"
-                shape="circle"
+                className="blog-icon-btn"
                 icon={mode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
                 onClick={toggle}
                 aria-label="切換主題"
@@ -104,14 +103,13 @@ export default function Blog() {
             </Tooltip>
             <Dropdown menu={{ items: menuItems }} placement="bottomRight" trigger={['click']}>
               <button className="blog-user" type="button">
-                <Avatar
-                  size={32}
-                  icon={!userName && <UserOutlined />}
-                  style={{ backgroundColor: userName ? 'var(--color-primary)' : '#d1d5db' }}
-                >
-                  {userName?.[0]?.toUpperCase()}
-                </Avatar>
-                <span className="blog-user-name">{userName || 'Guest'}</span>
+                <span className={`blog-user-avatar ${userName ? '' : 'guest'}`}>
+                  {userName ? userName[0].toUpperCase() : '?'}
+                </span>
+                <span className="blog-user-info">
+                  <span className="blog-user-tag">{userName ? 'P1' : 'GUEST'}</span>
+                  <span className="blog-user-name">{userName || '旅人'}</span>
+                </span>
                 <DownOutlined className="blog-user-arrow" />
               </button>
             </Dropdown>

@@ -1,0 +1,352 @@
+/* 將 antd 元件統一成像素 RPG 風格 */
+
+/* ---------- 按鈕 ---------- */
+.ant-btn {
+  font-family: var(--font-pixel);
+  border-radius: 0 !important;
+  transition: none !important;
+}
+
+.ant-btn-default,
+.ant-btn-primary,
+.ant-btn-dangerous:not(.ant-btn-text):not(.ant-btn-link) {
+  border: var(--px) solid var(--color-ink) !important;
+  box-shadow:
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-bevel-dark),
+    inset var(--px) var(--px) 0 var(--color-bevel-light),
+    0 4px 0 var(--color-ink) !important;
+  margin-bottom: 4px;
+}
+
+.ant-btn-default {
+  background: var(--color-surface) !important;
+  color: var(--color-text) !important;
+}
+
+.ant-btn-default:not(:disabled):hover {
+  background: var(--color-surface-shade) !important;
+  color: var(--color-primary) !important;
+}
+
+.ant-btn-primary {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+  text-shadow: 2px 2px 0 var(--color-primary-ink);
+  box-shadow:
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-primary-ink),
+    inset var(--px) var(--px) 0 rgba(255, 255, 255, 0.35),
+    0 4px 0 var(--color-ink) !important;
+}
+
+.ant-btn-primary:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.ant-btn-default:not(:disabled):active,
+.ant-btn-primary:not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow:
+    inset var(--px) var(--px) 0 var(--color-bevel-dark),
+    0 0 0 var(--color-ink) !important;
+}
+
+.ant-btn-text,
+.ant-btn-link {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.ant-btn-text:not(:disabled):hover {
+  background: var(--color-hover) !important;
+}
+
+.ant-btn-dangerous.ant-btn-text {
+  color: var(--color-danger) !important;
+}
+
+.ant-btn:disabled {
+  opacity: 0.55;
+}
+
+/* ---------- 輸入框 ---------- */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-password {
+  font-family: var(--font-pixel) !important;
+  border-radius: 0 !important;
+  border: var(--px) solid var(--color-ink) !important;
+  background: var(--color-surface) !important;
+  box-shadow: inset 3px 3px 0 var(--color-bevel-dark) !important;
+}
+
+.ant-input-affix-wrapper > .ant-input {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.ant-input-affix-wrapper-focused,
+.ant-input-affix-wrapper:focus-within,
+.ant-input:focus {
+  border-color: var(--color-primary) !important;
+  box-shadow: inset 3px 3px 0 var(--color-bevel-dark), 0 0 0 3px var(--color-primary-soft) !important;
+}
+
+.ant-input-group-addon {
+  background: transparent !important;
+}
+
+.ant-input-search .ant-input-group-addon .ant-btn {
+  height: 100% !important;
+  margin: 0 !important;
+  border-left: none !important;
+  box-shadow: inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-bevel-dark) !important;
+}
+
+.ant-input-search .ant-input-group-addon .ant-btn:active {
+  transform: none;
+}
+
+.ant-form-item-label > label {
+  font-family: var(--font-pixel);
+  color: var(--color-text-secondary) !important;
+}
+
+.ant-form-item-explain-error {
+  font-size: 13px;
+}
+
+.ant-form-item-explain-error::before {
+  content: '! ';
+}
+
+/* ---------- 勾選框 ---------- */
+.ant-checkbox-inner {
+  border-radius: 0 !important;
+  border: 2px solid var(--color-ink) !important;
+}
+
+/* ---------- Modal ---------- */
+.ant-modal .ant-modal-content {
+  border-radius: 0 !important;
+  background: var(--color-surface) !important;
+  border: var(--px) solid var(--color-ink);
+  box-shadow:
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-bevel-dark),
+    inset var(--px) var(--px) 0 var(--color-bevel-light),
+    8px 8px 0 var(--color-drop) !important;
+}
+
+.ant-modal .ant-modal-header {
+  background: transparent !important;
+}
+
+.ant-modal .ant-modal-title,
+.ant-modal-confirm-title {
+  font-family: var(--font-pixel) !important;
+  font-weight: 400 !important;
+  font-size: 18px !important;
+}
+
+.ant-modal-confirm-title::before {
+  content: '▶ ';
+  color: var(--color-gold);
+}
+
+.ant-modal-confirm-body > .anticon {
+  display: none;
+}
+
+.ant-modal-confirm-paragraph {
+  max-width: 100% !important;
+}
+
+.ant-modal-mask {
+  background: rgba(13, 16, 34, 0.6) !important;
+}
+
+/* ---------- 下拉選單 ---------- */
+.ant-dropdown .ant-dropdown-menu {
+  border-radius: 0 !important;
+  padding: 6px !important;
+  background: var(--color-surface) !important;
+  border: var(--px) solid var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-drop) !important;
+}
+
+.ant-dropdown .ant-dropdown-menu-item {
+  position: relative;
+  border-radius: 0 !important;
+  padding: 8px 14px 8px 26px !important;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+}
+
+.ant-dropdown .ant-dropdown-menu-item:hover,
+.ant-dropdown .ant-dropdown-menu-item-active {
+  background: var(--color-hover) !important;
+}
+
+.ant-dropdown .ant-dropdown-menu-item:hover::before {
+  content: '▶';
+  position: absolute;
+  left: 8px;
+  font-size: 11px;
+  color: var(--color-gold);
+  animation: px-blink 0.8s steps(1) infinite;
+}
+
+.ant-dropdown .ant-dropdown-menu-item-divider {
+  height: 2px !important;
+  background: var(--color-surface-shade) !important;
+}
+
+/* ---------- Tooltip：像對話框 ---------- */
+.ant-tooltip .ant-tooltip-inner {
+  border-radius: 0 !important;
+  font-family: var(--font-pixel);
+  background: var(--color-dialog) !important;
+  color: var(--color-dialog-text) !important;
+  border: 2px solid var(--color-dialog-border);
+  box-shadow: 0 0 0 2px var(--color-ink) !important;
+}
+
+.ant-tooltip .ant-tooltip-arrow {
+  display: none !important;
+}
+
+/* ---------- 訊息提示 ---------- */
+.ant-message .ant-message-notice-content {
+  border-radius: 0 !important;
+  font-family: var(--font-pixel);
+  background: var(--color-dialog) !important;
+  color: var(--color-dialog-text) !important;
+  border: var(--px) solid var(--color-dialog-border);
+  box-shadow: 0 0 0 var(--px) var(--color-ink), 6px 6px 0 var(--px) var(--color-drop) !important;
+}
+
+/* ---------- Tag ---------- */
+.ant-tag {
+  border-radius: 0 !important;
+  font-family: var(--font-pixel);
+  border: 2px solid var(--color-ink) !important;
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+
+/* ---------- 分頁 ---------- */
+.ant-pagination .ant-pagination-item,
+.ant-pagination .ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination .ant-pagination-next .ant-pagination-item-link {
+  border-radius: 0 !important;
+  font-family: var(--font-pixel);
+  background: var(--color-surface) !important;
+  border: var(--px) solid var(--color-ink) !important;
+  box-shadow: 0 3px 0 var(--color-ink);
+}
+
+.ant-pagination .ant-pagination-item a {
+  color: var(--color-text) !important;
+}
+
+.ant-pagination .ant-pagination-item-active {
+  background: var(--color-gold) !important;
+}
+
+.ant-pagination .ant-pagination-item-active a {
+  color: #2b2135 !important;
+}
+
+.ant-pagination .ant-pagination-disabled .ant-pagination-item-link {
+  opacity: 0.4;
+}
+
+/* ---------- Tabs ---------- */
+.ant-tabs .ant-tabs-tab {
+  font-family: var(--font-pixel);
+  font-size: 15px;
+}
+
+.ant-tabs .ant-tabs-ink-bar {
+  height: 4px !important;
+  background: var(--color-gold) !important;
+}
+
+.ant-tabs-top > .ant-tabs-nav::before {
+  border-bottom: var(--px) dashed var(--color-surface-shade) !important;
+}
+
+/* ---------- Collapse ---------- */
+.ant-collapse {
+  border-radius: 0 !important;
+  border: var(--px) solid var(--color-ink) !important;
+  box-shadow: 4px 4px 0 var(--color-drop);
+}
+
+.ant-collapse > .ant-collapse-item {
+  border-radius: 0 !important;
+  border-bottom: none !important;
+}
+
+.ant-collapse .ant-collapse-content {
+  border-top: 2px dashed var(--color-surface-shade) !important;
+  background: transparent !important;
+}
+
+/* ---------- Drawer ---------- */
+.ant-drawer .ant-drawer-content {
+  background: var(--color-surface) !important;
+  border-right: var(--px) solid var(--color-ink);
+}
+
+.ant-drawer .ant-drawer-header {
+  border-bottom: var(--px) solid var(--color-ink) !important;
+}
+
+.ant-drawer .ant-drawer-title {
+  font-family: var(--font-pixel);
+  font-weight: 400 !important;
+}
+
+/* ---------- 其他 ---------- */
+.ant-float-btn {
+  border-radius: 0 !important;
+  border: var(--px) solid var(--color-ink) !important;
+  box-shadow: 0 4px 0 var(--color-ink) !important;
+}
+
+.ant-float-btn .ant-float-btn-body {
+  border-radius: 0 !important;
+}
+
+.ant-empty-description {
+  font-family: var(--font-pixel);
+  color: var(--color-text-tertiary) !important;
+}
+
+.ant-avatar {
+  border-radius: 0 !important;
+  font-family: var(--font-display);
+  font-size: 12px !important;
+  border: 2px solid var(--color-ink);
+}
+
+/* Markdown 編輯器 */
+.w-md-editor {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: var(--font-read);
+}
+
+.w-md-editor-toolbar {
+  border-radius: 0 !important;
+  border-bottom: var(--px) solid var(--color-ink) !important;
+  background: var(--color-surface-shade) !important;
+}
+
+.w-md-editor-toolbar li > button {
+  border-radius: 0 !important;
+}
+
+.w-md-editor-preview {
+  box-shadow: inset var(--px) 0 0 0 var(--color-ink) !important;
+}

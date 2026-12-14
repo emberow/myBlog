@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
+import './pixel-antd.css';
 import LoginPage from './components/Login.js';
 import Blog from './components/Blog.js';
 import reportWebVitals from './reportWebVitals.js';

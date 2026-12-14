@@ -4,76 +4,133 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: 72px 16px 32px;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.16), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.10), transparent 45%),
-    var(--color-bg);
+  padding: 72px 16px 40px;
+  overflow: hidden;
+}
+
+/* 像素星空 / 光點裝飾 */
+.login-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(var(--color-gold) 2px, transparent 2px),
+    radial-gradient(var(--color-primary) 2px, transparent 2px);
+  background-size: 120px 120px, 180px 180px;
+  background-position: 20px 30px, 90px 70px;
+  opacity: 0.35;
+  animation: stars-twinkle 3s steps(1) infinite;
+}
+
+@keyframes stars-twinkle {
+  50% { opacity: 0.15; }
 }
 
 .login-back {
   position: absolute;
   top: 24px;
   left: 24px;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--color-text-secondary);
+  gap: 8px;
+  padding: 6px 12px;
   font-size: 14px;
-  transition: color 0.2s;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border: var(--px) solid var(--color-ink);
+  box-shadow: 0 4px 0 var(--color-ink);
 }
 
 .login-back:hover {
   color: var(--color-primary);
 }
 
+.login-back:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.title-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 440px;
+}
+
+.title-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.title-logo-main {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 1;
+  color: var(--color-gold);
+  /* 多層像素描邊 + 立體 */
+  text-shadow:
+    -4px 0 0 var(--color-ink),
+    4px 0 0 var(--color-ink),
+    0 -4px 0 var(--color-ink),
+    0 4px 0 var(--color-ink),
+    6px 6px 0 var(--color-ink),
+    9px 9px 0 var(--color-primary);
+  animation: logo-float 2.4s steps(2) infinite;
+}
+
+@keyframes logo-float {
+  50% { transform: translateY(-6px); }
+}
+
+.title-logo-sub {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--color-text-secondary);
+}
+
+.title-press {
+  margin-bottom: 22px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  color: var(--color-text);
+}
+
 .login-card {
   width: 100%;
-  max-width: 420px;
-  padding: 40px 36px 36px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 20px;
-  box-shadow: var(--shadow-lg);
-}
-
-.login-brand {
-  text-align: center;
-  margin-bottom: 12px;
-}
-
-.login-logo {
-  display: inline-grid !important;
-  width: 48px !important;
-  height: 48px !important;
-  font-size: 24px !important;
-  border-radius: 14px !important;
-  margin-bottom: 16px;
-}
-
-/* 登入頁沒有載入 Blog.css，這裡補上 logo 樣式 */
-.login-page .blog-logo-mark {
-  place-items: center;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
-  color: #fff;
-  font-weight: 700;
-}
-
-.login-brand h1 {
-  margin: 0 0 6px;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.login-brand p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 14px;
+  padding: 10px 28px 26px;
 }
 
 .login-card .ant-tabs-nav {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
+}
+
+.login-card .ant-tabs-tab {
+  font-size: 14px;
+}
+
+.login-card .ant-btn-primary {
+  height: 46px;
+  font-size: 16px;
+  letter-spacing: 0.1em;
+}
+
+.title-copyright {
+  margin-top: 26px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--color-text-tertiary);
+  text-align: center;
+  line-height: 1.8;
 }
 
 @media (max-width: 480px) {
@@ -82,8 +139,15 @@
     left: 16px;
   }
 
+  .title-logo-main {
+    font-size: 40px;
+  }
+
   .login-card {
-    padding: 28px 20px 24px;
-    border-radius: 16px;
+    padding: 6px 18px 22px;
+  }
+
+  .login-card .ant-tabs-tab {
+    font-size: 13px;
   }
 }

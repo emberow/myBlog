@@ -1,21 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams, useHistory } from 'react-router-dom';
-import { Button, Skeleton, Result, Collapse } from "antd";
+import { Button, Collapse } from "antd";
 import {
   ArrowLeftOutlined,
   UserOutlined,
   CalendarOutlined,
   ClockCircleOutlined,
   UnorderedListOutlined,
-} from "@ant-design/icons";
+} from "./PixelIcons.js";
 import MDEditor from '@uiw/react-md-editor';
 import { getArticle } from "../api/articles.js";
 import { readingMinutes } from "../utils/text.js";
+import { PixelLoading, GameOver } from "./PixelUI.js";
 import './articleList.css';
 
-const HEADER_OFFSET = 88;
+const HEADER_OFFSET = 96;
 
-// 閱讀進度條
+// 閱讀進度條：EXP 經驗值條
 const ReadingProgress = () => {
   const [progress, setProgress] = useState(0);
 
@@ -33,7 +34,16 @@ const ReadingProgress = () => {
     };
   }, []);
 
-  return <div className="reading-progress" style={{ width: `${progress}%` }} />;
+  const done = progress >= 99.5;
+  return (
+    <div className={`exp-bar ${done ? 'done' : ''}`} aria-hidden="true">
+      <span className="exp-bar-label">{done ? 'CLEAR!' : 'EXP'}</span>
+      <div className="exp-bar-track">
+        <div className="exp-bar-fill" style={{ width: `${progress}%` }} />
+      </div>
+      <span className="exp-bar-value">{Math.round(progress)}%</span>
+    </div>
+  );
 };
 
 // 目錄清單
@@ -125,32 +135,31 @@ export default function Article() {
     <>
       {article && <ReadingProgress />}
       <div className={`page-container article-page ${hasToc ? 'with-toc' : ''}`}>
-        <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} className="article-back">
+        <Button icon={<ArrowLeftOutlined />} onClick={goBack} className="article-back">
           返回
         </Button>
 
         {loading ? (
-          <Skeleton active title={{ width: '60%' }} paragraph={{ rows: 8 }} />
+          <PixelLoading />
         ) : !article ? (
-          <Result
-            status="404"
-            title="找不到文章"
-            subTitle="這篇文章可能已被刪除或尚未發布"
-            extra={<Button type="primary" onClick={() => history.push('/articleList')}>回到文章列表</Button>}
+          <GameOver
+            subtitle="這個任務不存在，或尚未發布。"
+            onAction={() => history.push('/articleList')}
           />
         ) : (
           <div className="article-layout">
             <div className="article-main">
-              <header className="article-header">
+              <header className="article-header px-dialog">
+                <div className="list-heading-label">QUEST #{article.id}</div>
                 <h1 className="article-title">{article.name}</h1>
                 <div className="article-meta">
                   {article?.articleFolder?.userName && (
-                    <span><UserOutlined /> {article.articleFolder.userName}</span>
+                    <span className="px-chip"><UserOutlined /> {article.articleFolder.userName}</span>
                   )}
                   {article?.updateTime && (
-                    <span><CalendarOutlined /> {article.updateTime.substr(0, 10)}</span>
+                    <span className="px-chip"><CalendarOutlined /> {article.updateTime.substr(0, 10)}</span>
                   )}
-                  <span><ClockCircleOutlined /> 約 {readingMinutes(article.content)} 分鐘</span>
+                  <span className="px-chip"><ClockCircleOutlined /> 約 {readingMinutes(article.content)} 分鐘</span>
                 </div>
               </header>
 
@@ -160,20 +169,20 @@ export default function Article() {
                   size="small"
                   items={[{
                     key: 'toc',
-                    label: <span><UnorderedListOutlined /> 目錄</span>,
+                    label: <span><UnorderedListOutlined /> 地圖 MAP</span>,
                     children: <TocList headings={headings} activeId={activeId} onJump={jumpTo} />,
                   }]}
                 />
               )}
 
-              <div className="article-body" ref={bodyRef}>
+              <div className="article-body px-panel" ref={bodyRef}>
                 <MDEditor.Markdown source={article.content || ''} />
               </div>
             </div>
 
             {hasToc && (
-              <aside className="toc-desktop">
-                <div className="toc-title">目錄</div>
+              <aside className="toc-desktop px-panel">
+                <div className="toc-title">MAP 地圖</div>
                 <TocList headings={headings} activeId={activeId} onJump={jumpTo} />
               </aside>
             )}

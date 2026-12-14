@@ -1,7 +1,7 @@
 import './Login.css';
 import React from "react";
 import { Input, Tabs, Form, Checkbox, Button, message } from 'antd';
-import { UserOutlined, LockOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { UserOutlined, LockOutlined, ArrowLeftOutlined } from './PixelIcons.js';
 import * as account from '../api/account.js';
 
 const apiFail = (errorInfo) => {
@@ -60,7 +60,7 @@ const SignIn = () => {
 
       <Form.Item style={{ marginBottom: 0 }}>
         <Button type="primary" htmlType="submit" block>
-          登入
+          開始遊戲
         </Button>
       </Form.Item>
     </Form>
@@ -118,7 +118,7 @@ const SignUp = () => {
 
       <Form.Item style={{ marginBottom: 0 }}>
         <Button type="primary" htmlType="submit" block>
-          建立帳號
+          建立角色
         </Button>
       </Form.Item>
     </Form>
@@ -131,20 +131,25 @@ export default function LoginPage() {
       <a className="login-back" href="/articleList">
         <ArrowLeftOutlined /> 回到首頁
       </a>
-      <div className="login-card">
-        <div className="login-brand">
-          <span className="blog-logo-mark login-logo">B</span>
-          <h1>歡迎來到 Blog</h1>
-          <p>登入以管理你的文章</p>
+
+      <div className="title-screen">
+        <div className="title-logo">
+          <span className="title-logo-main">BLOG</span>
+          <span className="title-logo-sub">A DEVELOPER&apos;S QUEST</span>
         </div>
-        <Tabs
-          defaultActiveKey="1"
-          centered
-          items={[
-            { label: '登入', key: '1', children: <SignIn /> },
-            { label: '註冊', key: '2', children: <SignUp /> },
-          ]}
-        />
+        <div className="title-press px-blink">PRESS START</div>
+
+        <div className="login-card px-panel">
+          <Tabs
+            defaultActiveKey="1"
+            centered
+            items={[
+              { label: '▶ 繼續冒險（登入）', key: '1', children: <SignIn /> },
+              { label: '★ 新的冒險（註冊）', key: '2', children: <SignUp /> },
+            ]}
+          />
+        </div>
+        <div className="title-copyright">© EMBEROW · INSERT COIN TO CONTINUE</div>
       </div>
     </div>
   );

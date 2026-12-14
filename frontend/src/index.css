@@ -1,51 +1,78 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;500;700&display=swap');
 
-:root {
-  --color-primary: #4f46e5;
-  --color-primary-soft: #eef2ff;
-  --color-bg: #f7f7f9;
-  --color-surface: #ffffff;
-  --color-border: #ececf0;
-  --color-text: #1f2328;
-  --color-text-secondary: #6b7280;
-  --color-text-tertiary: #9ca3af;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.06);
-  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.08);
-  --color-hover: #f4f4f5;
-  --color-input-bg: #f3f4f6;
-  --color-accent-border: #c7d2fe;
-  --color-border-strong: #d4d4d8;
-  --color-header-bg: rgba(255, 255, 255, 0.85);
-  --color-mark-bg: #fef08a;
-  --color-mark-text: inherit;
-  --header-height: 64px;
-  --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+/* 俐方體 11 號（Cubic 11）中文像素字型，SIL OFL 授權 */
+@font-face {
+  font-family: 'Cubic 11';
+  src: url('https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@1.500/fonts/web/Cubic_11.woff2') format('woff2'),
+       url('https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@1.500/fonts/web/Cubic_11.woff') format('woff');
+  font-display: swap;
 }
 
+/* ---------- 白天（預設） ---------- */
+:root {
+  --px: 3px;                         /* 像素單位：邊框粗細 */
+  --color-bg: #f3ead3;
+  --color-bg-grid: rgba(43, 33, 53, 0.05);
+  --color-surface: #fffaf0;
+  --color-surface-shade: #ece2c9;
+  --color-ink: #2b2135;              /* 外框 / 描邊 */
+  --color-drop: rgba(43, 33, 53, 0.28);
+  --color-bevel-light: rgba(255, 255, 255, 0.65);
+  --color-bevel-dark: rgba(43, 33, 53, 0.14);
+  --color-text: #2b2135;
+  --color-text-secondary: #5f5470;
+  --color-text-tertiary: #938aa3;
+  --color-primary: #3f6fd8;
+  --color-primary-ink: #24418a;
+  --color-primary-soft: rgba(63, 111, 216, 0.14);
+  --color-gold: #f2b134;
+  --color-gold-ink: #9a6410;
+  --color-danger: #d94f4f;
+  --color-success: #3fa66b;
+  --color-hover: rgba(63, 111, 216, 0.08);
+  --color-dialog: #1d2340;           /* RPG 對話框 */
+  --color-dialog-text: #f7f3e8;
+  --color-dialog-border: #f7f3e8;
+  --color-mark-bg: #f2b134;
+  --color-mark-text: #2b2135;
+  --header-height: 68px;
+  --font-pixel: 'Cubic 11', 'Noto Sans TC', monospace;
+  --font-display: 'Press Start 2P', 'Cubic 11', monospace;
+  --font-read: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Cubic 11', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 向下相容：之前元件用到的變數 */
+  --color-border: var(--color-ink);
+  --color-border-strong: var(--color-ink);
+  --color-input-bg: var(--color-surface);
+  --color-accent-border: var(--color-primary);
+  --color-header-bg: var(--color-surface);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+}
+
+/* ---------- 夜晚 ---------- */
 [data-theme='dark'] {
   color-scheme: dark;
-  --color-primary: #818cf8;
-  --color-primary-soft: rgba(99, 102, 241, 0.18);
-  --color-bg: #0f1115;
-  --color-surface: #171a21;
-  --color-border: #262a33;
-  --color-text: #e6e7eb;
-  --color-text-secondary: #a1a1aa;
-  --color-text-tertiary: #71717a;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --color-hover: #1f232b;
-  --color-input-bg: #1f232b;
-  --color-accent-border: #3f3d8f;
-  --color-border-strong: #3a3f4b;
-  --color-header-bg: rgba(15, 17, 21, 0.85);
-  --color-mark-bg: rgba(250, 204, 21, 0.3);
-  --color-mark-text: #fde68a;
+  --color-bg: #151726;
+  --color-bg-grid: rgba(255, 255, 255, 0.035);
+  --color-surface: #232741;
+  --color-surface-shade: #1a1d33;
+  --color-ink: #07080f;
+  --color-drop: rgba(0, 0, 0, 0.55);
+  --color-bevel-light: rgba(255, 255, 255, 0.08);
+  --color-bevel-dark: rgba(0, 0, 0, 0.3);
+  --color-text: #f1ecdf;
+  --color-text-secondary: #bcb6cf;
+  --color-text-tertiary: #807b9c;
+  --color-primary: #6b95ff;
+  --color-primary-ink: #2c4aa8;
+  --color-primary-soft: rgba(107, 149, 255, 0.18);
+  --color-gold: #ffc94a;
+  --color-hover: rgba(107, 149, 255, 0.12);
+  --color-dialog: #0d1022;
+  --color-dialog-border: #d9d3c2;
 }
 
 *,
@@ -62,12 +89,16 @@ body {
 
 body {
   min-height: 100vh;
-  font-family: var(--font-sans);
+  font-family: var(--font-pixel);
   color: var(--color-text);
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  /* 淡淡的像素格線背景 */
+  background-image:
+    linear-gradient(var(--color-bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-bg-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 #root {
@@ -79,53 +110,205 @@ a {
   text-decoration: none;
 }
 
-/* 共用容器 */
+::selection {
+  background: var(--color-gold);
+  color: #2b2135;
+}
+
+/* ---------- 共用容器 ---------- */
 .page-container {
   width: 100%;
-  max-width: 880px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 32px 20px 64px;
+  padding: 36px 20px 72px;
 }
 
 @media (max-width: 576px) {
   .page-container {
-    padding: 20px 16px 48px;
+    padding: 24px 14px 56px;
   }
 }
 
-/* Markdown 預覽統一樣式 */
+/* ---------- 像素元件 ---------- */
+
+/* 一般面板：粗描邊 + 立體斜角 + 像素落影 */
+.px-panel {
+  background: var(--color-surface);
+  border: var(--px) solid var(--color-ink);
+  box-shadow:
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-bevel-dark),
+    inset var(--px) var(--px) 0 var(--color-bevel-light),
+    6px 6px 0 var(--color-drop);
+}
+
+/* RPG 對話框：深色底 + 雙層邊框 */
+.px-dialog {
+  position: relative;
+  background: var(--color-dialog);
+  color: var(--color-dialog-text);
+  border: var(--px) solid var(--color-dialog-border);
+  outline: var(--px) solid var(--color-dialog);
+  box-shadow: 0 0 0 calc(var(--px) * 2) var(--color-ink), 8px 8px 0 calc(var(--px) * 2) var(--color-drop);
+  margin: calc(var(--px) * 2);
+}
+
+/* 選單游標 ▶ 閃爍 */
+@keyframes px-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.px-blink {
+  animation: px-blink 1s steps(1) infinite;
+}
+
+/* 小標籤，例如 EXP / LV */
+.px-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-shade);
+  border: 2px solid var(--color-ink);
+}
+
+/* NOW LOADING */
+.px-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 72px 0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  color: var(--color-text-secondary);
+}
+
+.px-loading-bar {
+  display: flex;
+  gap: 6px;
+}
+
+.px-loading-bar span {
+  width: 14px;
+  height: 14px;
+  background: var(--color-primary);
+  border: 2px solid var(--color-ink);
+  animation: px-load 1.2s steps(1) infinite;
+}
+
+.px-loading-bar span:nth-child(2) { animation-delay: 0.15s; }
+.px-loading-bar span:nth-child(3) { animation-delay: 0.3s; }
+.px-loading-bar span:nth-child(4) { animation-delay: 0.45s; }
+.px-loading-bar span:nth-child(5) { animation-delay: 0.6s; }
+
+@keyframes px-load {
+  0%, 40% { opacity: 1; transform: translateY(0); }
+  20% { transform: translateY(-6px); }
+  60%, 100% { opacity: 0.25; }
+}
+
+/* 搜尋關鍵字高亮 */
+mark.search-hit {
+  padding: 0 2px;
+  background: var(--color-mark-bg);
+  color: var(--color-mark-text);
+  box-shadow: 0 2px 0 var(--color-gold-ink);
+}
+
+/* ---------- Markdown（內文用好讀的字型，標題用像素字） ---------- */
 .wmde-markdown {
-  font-family: var(--font-sans) !important;
+  font-family: var(--font-read) !important;
   font-size: 16px !important;
-  line-height: 1.8 !important;
+  line-height: 1.85 !important;
   color: var(--color-text) !important;
   background: transparent !important;
 }
 
+.wmde-markdown h1,
+.wmde-markdown h2,
+.wmde-markdown h3,
+.wmde-markdown h4 {
+  font-family: var(--font-pixel) !important;
+  font-weight: 400 !important;
+  border-bottom: none !important;
+  color: var(--color-text) !important;
+}
+
+.wmde-markdown h1 {
+  font-size: 28px !important;
+}
+
+.wmde-markdown h2 {
+  font-size: 22px !important;
+  padding-bottom: 6px !important;
+  border-bottom: var(--px) dashed var(--color-surface-shade) !important;
+}
+
+.wmde-markdown h2::before {
+  content: '◆ ';
+  color: var(--color-gold);
+}
+
+.wmde-markdown h3 {
+  font-size: 18px !important;
+}
+
+.wmde-markdown .anchor {
+  display: none !important;
+}
+
+.wmde-markdown a {
+  color: var(--color-primary) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.wmde-markdown code {
+  font-family: var(--font-mono) !important;
+  border-radius: 0 !important;
+}
+
 .wmde-markdown pre {
-  border-radius: var(--radius-sm);
+  border-radius: 0 !important;
+  border: var(--px) solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-drop);
+}
+
+.wmde-markdown blockquote {
+  border-left: 6px solid var(--color-gold) !important;
+  background: var(--color-surface-shade);
+  padding: 8px 16px !important;
+  color: var(--color-text-secondary) !important;
 }
 
 .wmde-markdown img {
   max-width: 100%;
-  border-radius: var(--radius-sm);
+  border: var(--px) solid var(--color-ink);
+  image-rendering: pixelated;
 }
 
-/* 兼容舊 class 名稱 */
-.Chakra-Petch {
-  font-family: var(--font-sans);
+.wmde-markdown table tr,
+.wmde-markdown table td,
+.wmde-markdown table th {
+  border-color: var(--color-ink) !important;
 }
 
-/* 程式碼複製按鈕：更明顯、觸控裝置常駐 */
+/* 程式碼複製按鈕 */
 .wmde-markdown pre .copied {
   top: 8px !important;
   right: 8px !important;
   padding: 7px !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--color-border);
+  border-radius: 0 !important;
+  border: 2px solid var(--color-ink);
   background: var(--color-surface) !important;
   color: var(--color-text-secondary) !important;
-  opacity: 0.9;
+  box-shadow: 0 3px 0 var(--color-ink);
 }
 
 .wmde-markdown pre .copied svg {
@@ -135,13 +318,13 @@ a {
 
 .wmde-markdown pre .copied:hover {
   color: var(--color-primary) !important;
-  border-color: var(--color-accent-border);
 }
 
 .wmde-markdown pre .copied.active {
-  background: #16a34a !important;
-  border-color: #16a34a;
+  background: var(--color-success) !important;
   color: #fff !important;
+  transform: translateY(3px);
+  box-shadow: none;
 }
 
 @media (hover: none) {
@@ -150,10 +333,12 @@ a {
   }
 }
 
-/* 搜尋關鍵字高亮 */
-mark.search-hit {
-  padding: 0 2px;
-  border-radius: 3px;
-  background: var(--color-mark-bg);
-  color: var(--color-mark-text);
+/* 減少動態效果 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

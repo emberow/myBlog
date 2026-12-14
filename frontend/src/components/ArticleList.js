@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Pagination, Skeleton, Empty, Tag } from "antd";
-import { UserOutlined, CalendarOutlined, ArrowRightOutlined, ClockCircleOutlined } from "@ant-design/icons";
+import { Pagination } from "antd";
+import { UserOutlined, CalendarOutlined, ClockCircleOutlined, CloseOutlined } from "./PixelIcons.js";
 import { useHistory, useLocation } from "react-router-dom";
 import { getArticleList } from "../api/articles.js";
 import { stripMarkdown, readingMinutes, highlight } from "../utils/text.js";
+import { PixelLoading } from "./PixelUI.js";
 import './articleList.css';
 
 const PAGE_SIZE = 6;
@@ -22,6 +23,9 @@ const toArray = (result) => Object.keys(result || {})
   .sort((a, b) => Number(a) - Number(b))
   .map((key) => result[key])
   .filter(Boolean);
+
+// 依閱讀時間給任務難度：1 顆星 ~ 5 顆星
+const difficulty = (minutes) => Math.min(5, Math.max(1, Math.ceil(minutes / 3)));
 
 export default function ArticleList() {
   const history = useHistory();
@@ -60,65 +64,77 @@ export default function ArticleList() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const open = (id) => history.push(`/article/${id}`);
+
   return (
     <div className="page-container">
-      <div className="list-heading">
+      <div className="list-heading px-dialog">
         {search ? (
           <>
+            <div className="list-heading-label">SEARCH RESULT</div>
             <h1>搜尋結果</h1>
             <p>
-              關鍵字 <Tag color="purple" closable onClose={() => history.push('/articleList')}>{search}</Tag>
-              共 {total} 篇
+              關鍵字
+              <button type="button" className="search-chip" onClick={() => history.push('/articleList')}>
+                {search} <CloseOutlined />
+              </button>
+              共找到 {total} 個任務
             </p>
           </>
         ) : (
           <>
-            <h1>最新文章</h1>
-            <p>記錄想法、筆記與學習</p>
+            <div className="list-heading-label">QUEST LOG</div>
+            <h1>任務日誌</h1>
+            <p>記錄想法、筆記與學習的冒險旅程<span className="px-blink">▌</span></p>
           </>
         )}
       </div>
 
       {loading ? (
-        <div className="article-grid">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div className="article-card" key={i}>
-              <Skeleton active paragraph={{ rows: 3 }} />
-            </div>
-          ))}
-        </div>
+        <PixelLoading />
       ) : articles.length === 0 ? (
-        <div className="article-empty">
-          <Empty description={search ? '找不到相關文章' : '目前還沒有文章'} />
+        <div className="article-empty px-panel">
+          <div className="article-empty-icon">?</div>
+          <p>{search ? '這附近沒有找到相關任務…' : '任務板上空空如也…'}</p>
         </div>
       ) : (
         <div className="article-grid">
-          {articles.map((article) => (
-            <article
-              key={article.id}
-              className="article-card"
-              tabIndex={0}
-              onClick={() => history.push(`/article/${article.id}`)}
-              onKeyDown={(e) => { if (e.key === 'Enter') history.push(`/article/${article.id}`); }}
-            >
-              <h2 className="article-card-title">{highlight(article.name, search, React)}</h2>
-              <p className="article-card-excerpt">
-                {highlight(makeExcerpt(article.content, search), search, React) || '（沒有內容）'}
-              </p>
-              <div className="article-card-footer">
+          {articles.map((article, index) => {
+            const minutes = readingMinutes(article.content);
+            const stars = difficulty(minutes);
+            return (
+              <article
+                key={article.id}
+                className="article-card px-panel"
+                tabIndex={0}
+                onClick={() => open(article.id)}
+                onKeyDown={(e) => { if (e.key === 'Enter') open(article.id); }}
+              >
+                <span className="article-card-cursor" aria-hidden="true">▶</span>
+                <div className="article-card-top">
+                  <span className="article-card-no">
+                    QUEST {String((page - 1) * PAGE_SIZE + index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="article-card-stars" title={`難度 ${stars} / 5`}>
+                    {'★'.repeat(stars)}<span className="dim">{'★'.repeat(5 - stars)}</span>
+                  </span>
+                </div>
+                <h2 className="article-card-title">{highlight(article.name, search, React)}</h2>
+                <p className="article-card-excerpt">
+                  {highlight(makeExcerpt(article.content, search), search, React) || '（沒有內容）'}
+                </p>
                 <div className="article-meta">
                   {article?.articleFolder?.userName && (
-                    <span><UserOutlined /> {article.articleFolder.userName}</span>
+                    <span className="px-chip"><UserOutlined /> {article.articleFolder.userName}</span>
                   )}
                   {article?.updateTime && (
-                    <span><CalendarOutlined /> {article.updateTime.substr(0, 10)}</span>
+                    <span className="px-chip"><CalendarOutlined /> {article.updateTime.substr(0, 10)}</span>
                   )}
-                  <span><ClockCircleOutlined /> {readingMinutes(article.content)} 分鐘</span>
+                  <span className="px-chip"><ClockCircleOutlined /> {minutes} MIN</span>
                 </div>
-                <ArrowRightOutlined className="article-card-arrow" />
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
 
