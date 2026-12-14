@@ -20,6 +20,9 @@ import {
 } from "./PixelIcons.js";
 import MDEditor, { commands } from '@uiw/react-md-editor';
 import * as myArticle from "../api/myArticle.js";
+import { useGame } from "../game/GameContext.js";
+import { ExpBar } from "../game/PlayerModal.js";
+import WritingHud from "../game/WritingHud.js";
 import "./MyArticleStyle.css";
 
 const { useBreakpoint } = Grid;
@@ -184,6 +187,7 @@ const FolderTree = ({ folders, activeId, openKeys, toggleFolder, onSelectArticle
 export default function MyArticles() {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
+  const { stats, syncFolders, logWriting, notify, openPlayer } = useGame();
 
   const [folders, setFolders] = useState([]);
   const [openKeys, setOpenKeys] = useState([]);
@@ -202,8 +206,9 @@ export default function MyArticles() {
   const loadFolders = useCallback(async () => {
     const folderList = await myArticle.getFolder();
     setFolders(folderList || []);
+    if (folderList) syncFolders(folderList);
     return folderList || [];
-  }, []);
+  }, [syncFolders]);
 
   useEffect(() => {
     loadFolders().then((list) => {
@@ -294,6 +299,7 @@ export default function MyArticles() {
   const handleAddArticle = async (name) => {
     const folderId = addArticleFolderId;
     await myArticle.addArticle(folderId, name);
+    logWriting();
     setAddArticleFolderId(null);
     message.success('已建立文章', 1);
     setOpenKeys((keys) => (keys.includes(folderId) ? keys : [...keys, folderId]));
@@ -385,7 +391,9 @@ export default function MyArticles() {
       setArticle({ ...article, content: value });
       setIsEditMode(false);
       setIsPreview(false);
-      message.success('已儲存', 1);
+      logWriting();
+      notify({ type: 'save', icon: '✦', title: 'SAVE POINT', text: '進度已儲存' });
+      await loadFolders();
     } finally {
       setSaving(false);
     }
@@ -398,13 +406,32 @@ export default function MyArticles() {
     try {
       await myArticle.patchArticle({ id: article.id, isPublish: next });
       setArticle({ ...article, isPublish: next });
-      message.success(next ? '已發布' : '已取消發布', 1);
+      if (next) {
+        notify({ type: 'level', icon: '▶', title: 'QUEST PUBLISHED', text: '任務已公開到任務日誌！' });
+      } else {
+        message.success('已取消發布', 1);
+      }
+      await loadFolders();
     } catch (error) {
       message.error(next ? '發布失敗' : '取消發布失敗', 1);
     }
   };
 
   const tree = (
+    <>
+    {stats && (
+      <button type="button" className="sider-player" onClick={openPlayer}>
+        <div className="sider-player-top">
+          <span className="blog-user-level">LV.{stats.level}</span>
+          <span className="sider-player-title">{stats.title.name}</span>
+        </div>
+        <ExpBar progress={stats.levelProgress} />
+        <div className="sider-player-meta">
+          <span>🏅 {stats.badges.filter((b) => b.unlocked).length}/{stats.badges.length}</span>
+          <span>{stats.streak.current > 0 ? `🔥 連續 ${stats.streak.current} 天` : '今天還沒寫作'}</span>
+        </div>
+      </button>
+    )}
     <FolderTree
       folders={folders}
       activeId={article?.id}
@@ -416,6 +443,7 @@ export default function MyArticles() {
       onDelFolder={handleDelFolder}
       onDelArticle={handleDelArticle}
     />
+    </>
   );
 
   // 手機版不顯示並排預覽
@@ -453,6 +481,11 @@ export default function MyArticles() {
               <h3>選擇或建立一篇文章</h3>
               <span className="editor-empty-press px-blink">▶ SELECT A QUEST</span>
               <p>{isMobile ? '點擊上方「資料夾」開始' : '從左側資料夾選擇文章開始編輯'}</p>
+              {stats && (
+                <Button className="editor-empty-player" onClick={openPlayer}>
+                  查看冒險者檔案 · LV.{stats.level}
+                </Button>
+              )}
             </div>
           </div>
         ) : (
@@ -532,6 +565,7 @@ export default function MyArticles() {
                 </div>
               )}
             </div>
+            {isEditMode && <WritingHud article={article} value={value} notify={notify} />}
           </div>
         )}
       </main>

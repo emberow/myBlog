@@ -6,11 +6,13 @@ import LoginPage from './components/Login.js';
 import Blog from './components/Blog.js';
 import reportWebVitals from './reportWebVitals.js';
 import { ThemeProvider } from './theme.js';
+import { GameProvider } from './game/GameContext.js';
 import { BrowserRouter, Redirect, Route, Switch } from "react-router-dom";
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <ThemeProvider>
+    <GameProvider>
     <BrowserRouter>
       <Switch>
         <Route
@@ -24,6 +26,7 @@ root.render(
         <Route path="/" render={() => <Blog />} />
       </Switch>
     </BrowserRouter>
+    </GameProvider>
   </ThemeProvider>
 );
 

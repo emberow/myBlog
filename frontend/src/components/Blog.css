@@ -159,6 +159,7 @@
 }
 
 .blog-user-info {
+  min-width: 96px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -166,8 +167,9 @@
 }
 
 .blog-user-tag {
-  font-family: var(--font-display);
-  font-size: 8px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  white-space: nowrap;
   color: var(--color-gold-ink);
 }
 

@@ -108,3 +108,16 @@ export const delArticle = async (articleId) => {
     errHandler(err);
   }
 }
+// 不會因 token 失效而跳轉頁面的版本，給遊戲系統在背景讀取資料用
+export const getFolderSilently = async () => {
+  try {
+    return (await GetRequest({
+      url: "/api/folder",
+      headers: {
+        Authorization: localStorage.getItem('accessToken'),
+      }
+    }))?.data?.data || [];
+  } catch (err) {
+    return null;
+  }
+}

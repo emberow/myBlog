@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useHistory } from 'react-router-dom';
 import { Button, Collapse } from "antd";
 import {
@@ -12,13 +12,15 @@ import MDEditor from '@uiw/react-md-editor';
 import { getArticle } from "../api/articles.js";
 import { readingMinutes } from "../utils/text.js";
 import { PixelLoading, GameOver } from "./PixelUI.js";
+import { useGame } from "../game/GameContext.js";
 import './articleList.css';
 
 const HEADER_OFFSET = 96;
 
 // 閱讀進度條：EXP 經驗值條
-const ReadingProgress = () => {
+const ReadingProgress = ({ onClear }) => {
   const [progress, setProgress] = useState(0);
+  const cleared = useRef(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -35,6 +37,14 @@ const ReadingProgress = () => {
   }, []);
 
   const done = progress >= 99.5;
+
+  useEffect(() => {
+    // 內容夠長（需要捲動）且捲到底才算讀完
+    if (done && !cleared.current && document.documentElement.scrollHeight > window.innerHeight + 200) {
+      cleared.current = true;
+      onClear?.();
+    }
+  }, [done, onClear]);
   return (
     <div className={`exp-bar ${done ? 'done' : ''}`} aria-hidden="true">
       <span className="exp-bar-label">{done ? 'CLEAR!' : 'EXP'}</span>
@@ -74,6 +84,20 @@ export default function Article() {
   const [loading, setLoading] = useState(true);
   const [headings, setHeadings] = useState([]);
   const [activeId, setActiveId] = useState(null);
+  const { markRead, isRead, notify, readCount, stats, userName } = useGame();
+
+  const handleClear = useCallback(() => {
+    if (!article) return;
+    if (markRead(article.id)) {
+      notify({
+        type: 'clear',
+        icon: '✔',
+        title: 'QUEST CLEAR!',
+        text: `完成「${article.name}」，累計完成 ${readCount + 1} 個任務`,
+        duration: 4000,
+      });
+    }
+  }, [article, markRead, notify, readCount]);
 
   useEffect(() => {
     setLoading(true);
@@ -133,7 +157,7 @@ export default function Article() {
 
   return (
     <>
-      {article && <ReadingProgress />}
+      {article && <ReadingProgress key={article.id} onClear={handleClear} />}
       <div className={`page-container article-page ${hasToc ? 'with-toc' : ''}`}>
         <Button icon={<ArrowLeftOutlined />} onClick={goBack} className="article-back">
           返回
@@ -150,11 +174,19 @@ export default function Article() {
           <div className="article-layout">
             <div className="article-main">
               <header className="article-header px-dialog">
-                <div className="list-heading-label">QUEST #{article.id}</div>
+                <div className="list-heading-label">
+                  QUEST #{article.id}
+                  {isRead(article.id) && <span className="clear-stamp" style={{ marginLeft: 12 }}>CLEAR</span>}
+                </div>
                 <h1 className="article-title">{article.name}</h1>
                 <div className="article-meta">
                   {article?.articleFolder?.userName && (
-                    <span className="px-chip"><UserOutlined /> {article.articleFolder.userName}</span>
+                    <span className="px-chip">
+                      <UserOutlined /> {article.articleFolder.userName}
+                      {stats && article.articleFolder.userName === userName && (
+                        <> · LV.{stats.level} {stats.title.name}</>
+                      )}
+                    </span>
                   )}
                   {article?.updateTime && (
                     <span className="px-chip"><CalendarOutlined /> {article.updateTime.substr(0, 10)}</span>

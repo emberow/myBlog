@@ -3,6 +3,7 @@ import { Input, Layout, Dropdown, Button, FloatButton, Tooltip } from "antd";
 import {
   LoginOutlined,
   LogoutOutlined,
+  UserOutlined,
   ReadOutlined,
   EditOutlined,
   SearchOutlined,
@@ -16,6 +17,8 @@ import MyArticles from './MyArticles.js';
 import Article from './Article.js';
 import ArticleList from "./ArticleList.js";
 import { useTheme } from '../theme.js';
+import { useGame } from '../game/GameContext.js';
+import { ExpBar } from '../game/PlayerModal.js';
 import './Blog.css';
 
 const { Header, Content } = Layout;
@@ -25,6 +28,7 @@ export default function Blog() {
   const location = useLocation();
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const { mode, toggle } = useTheme();
+  const { stats, openPlayer } = useGame();
   const userName = localStorage.getItem('userName');
   const isLogin = !!localStorage.getItem('accessToken');
   const currentSearch = new URLSearchParams(location.search).get('search') || '';
@@ -49,6 +53,12 @@ export default function Blog() {
       onClick: () => history.push('/articleList'),
     },
     ...(isLogin ? [{
+      key: 'player',
+      icon: <UserOutlined />,
+      label: stats ? `冒險者檔案（LV.${stats.level}）` : '冒險者檔案',
+      onClick: openPlayer,
+      disabled: !stats,
+    }, {
       key: 'myarticles',
       icon: <EditOutlined />,
       label: '我的文章',
@@ -107,8 +117,14 @@ export default function Blog() {
                   {userName ? userName[0].toUpperCase() : '?'}
                 </span>
                 <span className="blog-user-info">
-                  <span className="blog-user-tag">{userName ? 'P1' : 'GUEST'}</span>
+                  <span className="blog-user-tag">
+                    {stats ? <span className="blog-user-level">LV.{stats.level}</span> : (userName ? 'P1' : 'GUEST')}
+                    {stats && <> · {stats.title.name}</>}
+                  </span>
                   <span className="blog-user-name">{userName || '旅人'}</span>
+                  {stats && (
+                    <span className="blog-user-exp"><ExpBar progress={stats.levelProgress} compact /></span>
+                  )}
                 </span>
                 <DownOutlined className="blog-user-arrow" />
               </button>

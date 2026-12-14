@@ -195,6 +195,10 @@
   font-size: 14px;
 }
 
+.editor-empty-player.ant-btn {
+  margin-top: 22px;
+}
+
 .editor-panel {
   flex: 1;
   min-height: 0;

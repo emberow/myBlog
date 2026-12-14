@@ -30,6 +30,14 @@
   opacity: 0.85;
 }
 
+.list-heading-clears {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 13px;
+  color: #6ddc8b;
+  border: 2px solid rgba(109, 220, 139, 0.6);
+}
+
 .search-chip {
   display: inline-flex;
   align-items: center;
@@ -100,6 +108,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.article-card-top .clear-stamp {
+  margin-left: auto;
 }
 
 .article-card-no {

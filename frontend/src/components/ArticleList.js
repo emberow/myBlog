@@ -5,6 +5,7 @@ import { useHistory, useLocation } from "react-router-dom";
 import { getArticleList } from "../api/articles.js";
 import { stripMarkdown, readingMinutes, highlight } from "../utils/text.js";
 import { PixelLoading } from "./PixelUI.js";
+import { useGame } from "../game/GameContext.js";
 import './articleList.css';
 
 const PAGE_SIZE = 6;
@@ -35,6 +36,7 @@ export default function ArticleList() {
   const [loading, setLoading] = useState(true);
   const [articles, setArticles] = useState([]);
   const [total, setTotal] = useState(0);
+  const { isRead, readCount } = useGame();
 
   // 搜尋條件改變時回到第一頁
   useEffect(() => {
@@ -85,7 +87,10 @@ export default function ArticleList() {
           <>
             <div className="list-heading-label">QUEST LOG</div>
             <h1>任務日誌</h1>
-            <p>記錄想法、筆記與學習的冒險旅程<span className="px-blink">▌</span></p>
+            <p>
+              記錄想法、筆記與學習的冒險旅程<span className="px-blink">▌</span>
+              {readCount > 0 && <span className="list-heading-clears">✔ 已完成 {readCount} 個任務</span>}
+            </p>
           </>
         )}
       </div>
@@ -115,6 +120,7 @@ export default function ArticleList() {
                   <span className="article-card-no">
                     QUEST {String((page - 1) * PAGE_SIZE + index + 1).padStart(2, '0')}
                   </span>
+                  {isRead(article.id) && <span className="clear-stamp">CLEAR</span>}
                   <span className="article-card-stars" title={`難度 ${stars} / 5`}>
                     {'★'.repeat(stars)}<span className="dim">{'★'.repeat(5 - stars)}</span>
                   </span>
