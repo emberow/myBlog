@@ -407,7 +407,7 @@ export default function MyArticles() {
       await myArticle.patchArticle({ id: article.id, isPublish: next });
       setArticle({ ...article, isPublish: next });
       if (next) {
-        notify({ type: 'level', icon: '▶', title: 'QUEST PUBLISHED', text: '任務已公開到任務日誌！' });
+        notify({ type: 'level', sound: 'publish', icon: '▶', title: 'QUEST PUBLISHED', text: '任務已公開到任務日誌！' });
       } else {
         message.success('已取消發布', 1);
       }

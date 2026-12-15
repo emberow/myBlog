@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { articleExp, countChars, COMBO_STEPS } from './engine.js';
+import TypingSparks from './TypingSparks.js';
 
 const stepIndex = (chars) => COMBO_STEPS.filter((s) => chars >= s).length;
 
@@ -19,6 +20,7 @@ export default function WritingHud({ article, value, notify }) {
       reached.current = idx;
       notify({
         type: 'combo',
+        soundArg: idx,
         icon: '✸',
         title: `COMBO ×${idx}`,
         text: `這次已經寫了 ${COMBO_STEPS[idx - 1].toLocaleString()} 字！`,
@@ -33,6 +35,7 @@ export default function WritingHud({ article, value, notify }) {
 
   return (
     <div className="writing-hud" aria-label="寫作狀態">
+      <TypingSparks level={idx} />
       <span className="writing-hud-item">
         <span className="writing-hud-label">THIS RUN</span>
         {sessionChars >= 0 ? '+' : ''}{sessionChars.toLocaleString()} 字

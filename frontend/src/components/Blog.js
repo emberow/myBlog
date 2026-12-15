@@ -11,6 +11,8 @@ import {
   DownOutlined,
   SunOutlined,
   MoonOutlined,
+  SoundOutlined,
+  MutedOutlined,
 } from "./PixelIcons.js";
 import { Route, Switch, Redirect, useHistory, useLocation } from "react-router-dom";
 import MyArticles from './MyArticles.js';
@@ -19,6 +21,7 @@ import ArticleList from "./ArticleList.js";
 import { useTheme } from '../theme.js';
 import { useGame } from '../game/GameContext.js';
 import { ExpBar } from '../game/PlayerModal.js';
+import { useSoundSetting } from '../game/sound.js';
 import './Blog.css';
 
 const { Header, Content } = Layout;
@@ -28,6 +31,7 @@ export default function Blog() {
   const location = useLocation();
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const { mode, toggle } = useTheme();
+  const [soundOn, setSoundOn] = useSoundSetting();
   const { stats, openPlayer } = useGame();
   const userName = localStorage.getItem('userName');
   const isLogin = !!localStorage.getItem('accessToken');
@@ -102,6 +106,16 @@ export default function Blog() {
               onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
               aria-label="搜尋"
             />
+            <Tooltip title={soundOn ? '音效：開（點擊關閉）' : '音效：關（點擊開啟）'}>
+              <Button
+                type="text"
+                className={`blog-icon-btn ${soundOn ? '' : 'is-muted'}`}
+                icon={soundOn ? <SoundOutlined /> : <MutedOutlined />}
+                onClick={() => setSoundOn(!soundOn)}
+                aria-label={soundOn ? '關閉音效' : '開啟音效'}
+                aria-pressed={soundOn}
+              />
+            </Tooltip>
             <Tooltip title={mode === 'dark' ? '切換到白天' : '切換到夜晚'}>
               <Button
                 type="text"

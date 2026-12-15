@@ -112,6 +112,10 @@
   font-size: 18px;
 }
 
+.blog-icon-btn.is-muted.ant-btn {
+  opacity: 0.55;
+}
+
 .blog-search-toggle.ant-btn {
   display: none;
 }

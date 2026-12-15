@@ -481,3 +481,13 @@
     padding: 8px 12px;
   }
 }
+
+/* ---------- 打字火花 ---------- */
+.typing-sparks {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1500;
+}

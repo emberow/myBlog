@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { computeStats, toDateKey } from './engine.js';
 import { getFolderSilently } from '../api/myArticle.js';
 import PlayerModal from './PlayerModal.js';
+import { play } from './sound.js';
 import './game.css';
 
 const GameContext = createContext(null);
@@ -28,6 +29,22 @@ const READ_KEY = 'game_read_articles';
 
 let toastSeq = 0;
 
+// 同一瞬間跳出多個提示時（例如 EXP + 升級 + 勳章），只播最重要的那一個音效
+const SOUND_PRIORITY = { level: 5, publish: 4, clear: 4, badge: 3, combo: 2, save: 2, exp: 1 };
+let pendingSound = null;
+const queueSound = (name, arg) => {
+  if (!SOUND_PRIORITY[name]) return;
+  if (!pendingSound) {
+    setTimeout(() => {
+      play(pendingSound.name, pendingSound.arg);
+      pendingSound = null;
+    }, 40);
+  } else if (SOUND_PRIORITY[name] <= SOUND_PRIORITY[pendingSound.name]) {
+    return;
+  }
+  pendingSound = { name, arg };
+};
+
 export function GameProvider({ children }) {
   const userName = localStorage.getItem('userName');
   const isLogin = !!localStorage.getItem('accessToken');
@@ -52,6 +69,7 @@ export function GameProvider({ children }) {
     toastSeq += 1;
     const id = toastSeq;
     setToasts((list) => [...list.slice(-4), { id, ...toast }]);
+    queueSound(toast.sound || toast.type, toast.soundArg);
     const timer = setTimeout(() => {
       setToasts((list) => list.filter((t) => t.id !== id));
     }, toast.duration || 3200);
@@ -59,6 +77,17 @@ export function GameProvider({ children }) {
   }, []);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // 所有按鈕按下時的「嗶」聲
+  useEffect(() => {
+    const onDown = (e) => {
+      if (e.button !== 0) return;
+      const btn = e.target.closest('button, .ant-btn, [role="button"], .ant-dropdown-menu-item, .ant-tabs-tab');
+      if (btn && !btn.disabled) play('click');
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, []);
 
   // ---------- 讀取玩家資料 ----------
   useEffect(() => {
